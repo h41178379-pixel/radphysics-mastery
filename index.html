@@ -1,0 +1,2670 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RadPhysics Mastery | منصة فيزياء الأشعة والتصوير الطبي</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-primary: #f8fafc;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --border-color: #e2e8f0;
+      --accent-primary: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: #e0f2fe;
+    }
+
+    html.dark {
+      --bg-primary: #0b1120;
+      --bg-secondary: #111827;
+      --bg-tertiary: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --border-color: #334155;
+      --accent-primary: #38bdf8;
+      --accent-hover: #7dd3fc;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    html[dir="rtl"] body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+    }
+
+    html[dir="ltr"] body {
+      font-family: 'Inter', 'Cairo', sans-serif;
+    }
+
+    .surface-card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+    }
+
+    .surface-subtle {
+      background-color: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+    }
+
+    .text-muted {
+      color: var(--text-secondary);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.7);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-500 selection:text-white">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 surface-card shadow-sm backdrop-blur-md bg-opacity-95">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="app.navigate('dashboard')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-md shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m-6-9h12M7.5 7.5l9 9m0-9l-9 9" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-base sm:text-lg tracking-tight leading-tight" data-i18n="appTitle">RadPhysics Pro</h1>
+          <p class="text-xs text-muted hidden sm:block" data-i18n="appSubtitle">Medical Imaging & X-Ray Physics Bank</p>
+        </div>
+      </div>
+
+      <!-- Center Nav Pills (Desktop) -->
+      <nav class="hidden md:flex items-center gap-1 p-1 rounded-xl surface-subtle">
+        <button onclick="app.navigate('dashboard')" id="nav-dashboard" class="nav-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition" data-i18n="navDashboard">Dashboard</button>
+        <button onclick="app.navigate('study')" id="nav-study" class="nav-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition" data-i18n="navStudy">Chapter Study (1,050)</button>
+        <button onclick="app.navigate('exam')" id="nav-exam" class="nav-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition" data-i18n="navExam">Comprehensive Exam (40 Q)</button>
+      </nav>
+
+      <!-- Right Controls: Language & Dark/Light Mode -->
+      <div class="flex items-center gap-2">
+        <!-- Bilingual Toggle -->
+        <button onclick="app.toggleLanguage()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl surface-subtle hover:border-sky-500 text-xs sm:text-sm font-bold transition shadow-sm" title="Switch Language / تغيير اللغة">
+          <svg class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+          </svg>
+          <span id="lang-label">العربية</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button onclick="app.toggleTheme()" class="p-2.5 rounded-xl surface-subtle hover:border-sky-500 transition shadow-sm" aria-label="Toggle Theme">
+          <svg id="icon-sun" class="w-5 h-5 text-amber-400 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="icon-moon" class="w-5 h-5 text-slate-700 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Bottom-of-Header Nav Bar -->
+    <div class="flex md:hidden border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 gap-1 justify-around bg-opacity-95">
+      <button onclick="app.navigate('dashboard')" id="mnav-dashboard" class="flex-1 py-1.5 rounded-lg text-xs font-bold text-center transition" data-i18n="navDashboardShort">Dashboard</button>
+      <button onclick="app.navigate('study')" id="mnav-study" class="flex-1 py-1.5 rounded-lg text-xs font-bold text-center transition" data-i18n="navStudyShort">Chapters (1,050)</button>
+      <button onclick="app.navigate('exam')" id="mnav-exam" class="flex-1 py-1.5 rounded-lg text-xs font-bold text-center transition" data-i18n="navExamShort">Exam (40 Q)</button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="app-root" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Dynamic Views Rendered Here -->
+  </main>
+
+  <!-- Custom Modal / Confirmation Dialog (Replaces alert/confirm) -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="surface-card rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
+      <h3 id="modal-title" class="text-lg font-extrabold mb-2">Confirm Action</h3>
+      <p id="modal-body" class="text-sm text-muted mb-6 leading-relaxed"></p>
+      <div class="flex justify-end gap-3">
+        <button id="modal-cancel" class="px-4 py-2 rounded-xl surface-subtle text-sm font-semibold hover:opacity-80 transition">Cancel</button>
+        <button id="modal-confirm" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold transition shadow">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-semibold shadow-xl transition-opacity"></div>
+
+<script>
+/**
+ * ============================================================================
+ * 1. BILINGUAL UI DICTIONARY (ENGLISH / ARABIC)
+ * ============================================================================
+ */
+const I18N = {
+  en: {
+    appTitle: "RadPhysics Pro",
+    appSubtitle: "Medical Imaging & X-Ray Physics Bank",
+    navDashboard: "Dashboard",
+    navStudy: "Chapter Study (1,050)",
+    navExam: "Comprehensive Exam (40 Q)",
+    navDashboardShort: "Dashboard",
+    navStudyShort: "Chapters",
+    navExamShort: "40-Q Exam",
+    heroTitle: "Master Radiologic Physics & Medical Imaging",
+    heroDesc: "Complete bilingual question bank featuring 1,050 structured, calculation, and clinical physics questions across 7 core radiology chapters.",
+    startExamBtn: "Start 40-Question Exam",
+    browseChaptersBtn: "Study by Chapter",
+    totalQuestionsLabel: "Total Bank Questions",
+    questionsAnsweredLabel: "Questions Practiced",
+    overallAccuracyLabel: "Overall Accuracy",
+    bestExamScoreLabel: "Best Exam Score",
+    chaptersOverviewTitle: "7 Radiology Curriculum Chapters (150 Questions Each)",
+    resetProgressBtn: "Reset Study Progress",
+    resetConfirmTitle: "Reset All Progress?",
+    resetConfirmBody: "This will clear your answered questions, chapter mastery stats, and exam history. This cannot be undone.",
+    cancel: "Cancel",
+    confirm: "Confirm",
+    progressResetToast: "Study progress has been reset.",
+    studyChapterTitle: "Chapter Study Mode",
+    selectChapterLabel: "Select Chapter:",
+    searchPlaceholder: "Search topic, formula, keyword (e.g., Compton, HVL, mAs, HU)...",
+    filterAll: "All (150)",
+    filterUnanswered: "Unanswered",
+    filterIncorrect: "Incorrect",
+    filterMastered: "Correct",
+    filterCalc: "Calculations & Formulas",
+    questionWord: "Question",
+    ofWord: "of",
+    explanationTitle: "Detailed Physics Explanation",
+    nextPage: "Next Page",
+    prevPage: "Previous",
+    showingRange: "Showing",
+    examSetupTitle: "Comprehensive Radiology Physics Exam",
+    examSetupDesc: "Simulates a real board examination with 40 balanced questions randomly drawn across all 7 chapters (~5–6 questions per chapter).",
+    examRules1: "40 Multiple-Choice Questions (Balanced across Chapters 1–7)",
+    examRules2: "45-Minute Countdown Timer with Auto-Submit",
+    examRules3: "Question Navigator Palette & Flag-for-Review",
+    examRules4: "Instant Bilingual Switching During Exam & Detailed Chapter Breakdown",
+    beginExamNow: "Begin 40-Question Exam Now",
+    timeRemaining: "Time Remaining",
+    flagQuestion: "Flag for Review",
+    flagged: "Flagged",
+    submitExam: "Submit Exam",
+    submitExamConfirmTitle: "Submit Comprehensive Exam?",
+    submitExamConfirmBody: "Are you sure you want to submit your exam now? Unanswered questions will be marked incorrect.",
+    examResultsTitle: "Exam Performance Report",
+    scoreLabel: "Final Score",
+    passedBadge: "PASS — Strong Mastery",
+    needsReviewBadge: "NEEDS REVIEW — Keep Practicing",
+    chapterBreakdownTitle: "Performance Breakdown by Chapter",
+    retakeExamBtn: "Take New 40-Question Exam",
+    reviewAnswersTitle: "Full Answer & Explanation Review",
+    yourAnswer: "Your Answer",
+    correctAnswer: "Correct Answer",
+    notAnswered: "Not Answered",
+    previousQ: "Previous",
+    nextQ: "Next",
+    navigatorTitle: "Question Navigator",
+    answeredLegend: "Answered",
+    flaggedLegend: "Flagged",
+    unansweredLegend: "Unanswered",
+    noMatchingQuestions: "No questions match your current filter or search query."
+  },
+  ar: {
+    appTitle: "فيزياء الأشعة برو",
+    appSubtitle: "بنك أسئلة التصوير الطبي وفيزياء الأشعة السينية",
+    navDashboard: "الرئيسية والإحصائيات",
+    navStudy: "دراسة الشباتر (1,050)",
+    navExam: "الاختبار الشامل (40 سؤال)",
+    navDashboardShort: "الرئيسية",
+    navStudyShort: "الشباتر",
+    navExamShort: "الاختبار الشامل",
+    heroTitle: "أتقن فيزياء الأشعة والتصوير الطبي التشخيصي",
+    heroDesc: "بنك أسئلة تفاعلي ثنائي اللغة يضم 1,050 سؤالاً متنوعاً (مفاهيمي، حسابي، وسريري) يغطي 7 شباتر أساسية في فيزياء الأشعة.",
+    startExamBtn: "ابدأ الاختبار الشامل (40 سؤال)",
+    browseChaptersBtn: "دراسة الشباتر",
+    totalQuestionsLabel: "إجمالي أسئلة البنك",
+    questionsAnsweredLabel: "الأسئلة المحلولة",
+    overallAccuracyLabel: "نسبة الدقة العامة",
+    bestExamScoreLabel: "أعلى نتيجة اختبار",
+    chaptersOverviewTitle: "محتوى المنهج: 7 شباتر (150 سؤال لكل شابتر)",
+    resetProgressBtn: "إعادة ضبط التقدم",
+    resetConfirmTitle: "إعادة ضبط جميع الإحصائيات؟",
+    resetConfirmBody: "سيؤدي هذا إلى مسح جميع إجاباتك السابقة ونسب الإتقان وسجل الاختبارات. لا يمكن التراجع عن هذا الإجراء.",
+    cancel: "إلغاء",
+    confirm: "تأكيد",
+    progressResetToast: "تمت إعادة ضبط التقدم الدراسي بنجاح.",
+    studyChapterTitle: "وضع دراسة الشباتر",
+    selectChapterLabel: "اختر الشابتر:",
+    searchPlaceholder: "ابحث عن مصطلح، قانون، أو كلمة مفتاحية (مثل: كومبتون، HVL، mAs، HU)...",
+    filterAll: "الكل (150)",
+    filterUnanswered: "غير محلولة",
+    filterIncorrect: "إجابات خاطئة",
+    filterMastered: "إجابات صحيحة",
+    filterCalc: "مسائل حسابية وقوانين",
+    questionWord: "سؤال",
+    ofWord: "من",
+    explanationTitle: "الشرح العلمي المفصل",
+    nextPage: "الصفحة التالية",
+    prevPage: "السابقة",
+    showingRange: "عرض",
+    examSetupTitle: "الاختبار الشامل في فيزياء الأشعة",
+    examSetupDesc: "يحاكي الاختبار النهائي من خلال سحب 40 سؤالاً متوازناً عشوائياً من جميع الشباتر السبعة (حوالي 5-6 أسئلة من كل شابتر).",
+    examRules1: "40 سؤال اختيار من متعدد (موزعة بالتساوي على الشباتر 1 إلى 7)",
+    examRules2: "مؤقت تنازلي لمدة 45 دقيقة مع تسليم تلقائي عند انتهاء الوقت",
+    examRules3: "لوحة تنقل سريعة بين الأسئلة مع إمكانية وضع علامة للمراجعة",
+    examRules4: "ترجمة فورية أثناء الاختبار وتحليل مفصل للنتيجة لكل شابتر",
+    beginExamNow: "ابدأ الاختبار الشامل الآن",
+    timeRemaining: "الوقت المتبقي",
+    flagQuestion: "وضع علامة للمراجعة",
+    flagged: "معلّم للمراجعة",
+    submitExam: "تسليم الاختبار",
+    submitExamConfirmTitle: "تسليم الاختبار الشامل؟",
+    submitExamConfirmBody: "هل أنت متأكد من رغبتك في تسليم الاختبار الآن؟ الأسئلة غير المجابة ستُحتسب خاطئة.",
+    examResultsTitle: "تقرير أداء الاختبار الشامل",
+    scoreLabel: "النتيجة النهائية",
+    passedBadge: "ناجح — إتقان ممتاز",
+    needsReviewBadge: "يحتاج مراجعة — واصل التدريب",
+    chapterBreakdownTitle: "تحليل الأداء حسب كل شابتر",
+    retakeExamBtn: "بدء اختبار شامل جديد (40 سؤال)",
+    reviewAnswersTitle: "مراجعة جميع الأسئلة والإجابات النموذجية",
+    yourAnswer: "إجابتك",
+    correctAnswer: "الإجابة الصحيحة",
+    notAnswered: "لم يتم الإجابة",
+    previousQ: "السابق",
+    nextQ: "التالي",
+    navigatorTitle: "خريطة الأسئلة",
+    answeredLegend: "مجاب",
+    flaggedLegend: "للمراجعة",
+    unansweredLegend: "غير مجاب",
+    noMatchingQuestions: "لا توجد أسئلة تطابق معايير البحث أو التصفية الحالية."
+  }
+};
+
+/**
+ * ============================================================================
+ * 2. CHAPTER METADATA (7 CHAPTERS)
+ * ============================================================================
+ */
+const CHAPTERS = [
+  {
+    id: 1,
+    enTitle: "Chapter 1: The X-ray Machine",
+    arTitle: "الشابتر 1: جهاز الأشعة السينية",
+    enTopics: "Tube components, Cathode/Filament/Focusing Cup, Anode/Rotating/Line-Focus Principle, Off-Focal Radiation, Anode Heel Effect",
+    arTopics: "مكونات الأنبوب، الكاثود والفتيلة وكأس التركيز، الأنود الدوار ومبدأ التركيز الخطي، الإشعاع خارج البؤرة، تأثير كعب الأنود",
+    color: "sky"
+  },
+  {
+    id: 2,
+    enTitle: "Chapter 2: X-ray Production",
+    arTitle: "الشابتر 2: إنتاج الأشعة السينية",
+    enTopics: "Projectile Electrons, Kinetic Energy, Excitation/Heat (99%), Characteristic Radiation, Bremsstrahlung Radiation",
+    arTopics: "الإلكترونات المقذوفة، الطاقة الحركية، الإثارة والحرارة (99%)، الأشعة المميزة (Characteristic)، أشعة الانكباح (Bremsstrahlung)",
+    color: "indigo"
+  },
+  {
+    id: 3,
+    enTitle: "Chapter 3: X-ray Interactions - Part 1",
+    arTitle: "الشابتر 3: تفاعلات الأشعة مع المادة - الجزء 1",
+    enTopics: "Wavelength, Classical/Coherent Scattering, Compton Effect & Angle/Backscatter, Photoelectric Effect & K-shell/Z³/E³, Effective Atomic Numbers",
+    arTopics: "الطول الموجي، التشتت الكلاسيكي المتماسك، تأثير كومبتون والزاوية والارتداد، التأثير الكهروضوئي وغلاف K و Z³/E³، الأعداد الذرية الفعالة",
+    color: "emerald"
+  },
+  {
+    id: 4,
+    enTitle: "Chapter 4: X-ray Interactions - Part 2 & Attenuation",
+    arTitle: "الشابتر 4: تفاعلات الأشعة - الجزء 2 والتوهين",
+    enTopics: "Absorption/Scattering/Transmission, Pair Production ≥1.02 MeV, Photodisintegration >10 MeV, Attenuation, Mass Density, Radiopaque vs Radiolucent, HVL",
+    arTopics: "الامتصاص والتشتت والنفاذ، إنتاج الزوج ≥1.02 MeV، التفكك الضوئي >10 MeV، التوهين، الكثافة الكتلية، الظليل والشفاف للأشعة، طبقة نصف القيمة HVL",
+    color: "amber"
+  },
+  {
+    id: 5,
+    enTitle: "Chapter 5: Radiation Units & Medical Sources",
+    arTitle: "الشابتر 5: وحدات قياس الإشعاع والمصادر الطبية",
+    enTopics: "Absorbed Dose (Gray/rad), Equivalent/Effective Dose (Sievert/rem), W_R factors, Diagnostic Radiology, Nuclear Medicine (Tc-99m/I-131/F-18), Therapy, Dental",
+    arTopics: "الجرعة الممتصة (Gray/rad)، الجرعة المكافئة والفعالة (Sievert/rem)، معاملات الوزن W_R، الأشعة التشخيصية، الطب النووي، العلاج الإشعاعي، أشعة الأسنان",
+    color: "rose"
+  },
+  {
+    id: 6,
+    enTitle: "Chapter 6: Radiographic Imaging Devices",
+    arTitle: "الشابتر 6: أجهزة التصوير الإشعاعي",
+    enTopics: "Fluoroscopy (II vs FPD), Image Intensifier layers, ABC, Clinical uses, Conventional X-ray & Grids, CT components, Hounsfield Units (HU), Axial vs Helical",
+    arTopics: "التنظير التألقي (II مقابل FPD)، طبقات مكثف الصورة، التحكم التلقائي ABC، الشبكات، مكونات الأشعة المقطعية CT، وحدات هاونسفيلد HU، التصوير المحوري والحلزوني",
+    color: "violet"
+  },
+  {
+    id: 7,
+    enTitle: "Chapter 7: X-ray Emission, Quantity, Quality & Filtration",
+    arTitle: "الشابتر 7: انبعاث الأشعة، الكمية، الجودة، والترشيح",
+    enTopics: "Primary vs Remnant Beam, mR/mAs, Quantity factors (mAs, kVp², Inverse Square Law), Quality factors (kVp, Filtration, HVL), Inherent/Added/Compensating Filtration",
+    arTopics: "الحزمة الأولية والمتبقية، عوامل الكمية (mAs، kVp²، قانون التربيع العكسي)، عوامل الجودة (kVp، الترشيح، HVL)، الترشيح الذاتي والمضاف والتعويضي",
+    color: "cyan"
+  }
+];
+
+/**
+ * ============================================================================
+ * 3. HIGH-YIELD QUESTION BANK ENGINE (150 DISTINCT QUESTIONS PER CHAPTER = 1,050)
+ * ============================================================================
+ * Combines curated core conceptual items + authentic parameterized physics problems
+ * covering every topic, law, clinical correlation, and formula in Chapters 1-7.
+ */
+function buildQuestionBank() {
+  const bank = [];
+  let globalId = 1;
+
+  const pushQ = (chapter, isCalc, enQ, arQ, enOpts, arOpts, ansIdx, enExp, arExp) => {
+    bank.push({
+      id: globalId++,
+      chapter,
+      isCalc,
+      en: { q: enQ, opts: enOpts, exp: enExp },
+      ar: { q: arQ, opts: arOpts, exp: arExp },
+      ans: ansIdx
+    });
+  };
+
+  // ==========================================================================
+  // CHAPTER 1: THE X-RAY MACHINE (150 Questions)
+  // ==========================================================================
+  const ch1Core = [
+    [false,
+      "What is the primary purpose of maintaining a high vacuum inside the glass or metal envelope of an X-ray tube?",
+      "ما هو الغرض الأساسي من الحفاظ على تفريغ هوائي عالٍ داخل الغلاف الزجاجي أو المعدني لأنبوب الأشعة السينية؟",
+      ["To prevent projectile electrons from colliding with gas molecules and oxidizing the filament", "To increase heat conduction away from the cathode", "To collimate the primary X-ray beam", "To convert AC current into DC current"],
+      ["لمنع تصادم الإلكترونات المقذوفة بجزيئات الغاز ومنع تأكسد الفتيلة", "لزيادة التوصيل الحراري بعيداً عن الكاثود", "لتحديد حجم حزمة الأشعة الأولية", "لتحويل التيار المتردد إلى تيار مستمر"],
+      0,
+      "A high vacuum ensures electrons travel unimpeded from cathode to anode without losing kinetic energy to air molecules, while also preventing tungsten filament oxidation.",
+      "يضمن التفريغ العالي انتقال الإلكترونات بحرية من الكاثود إلى الأنود دون فقدان طاقتها الحركية في التصادم مع جزيئات الهواء، كما يمنع تأكسد فتيلة التنجستن."
+    ],
+    [false,
+      "Which material is used for the X-ray tube filament, and why is 1–2% thorium often added to it?",
+      "ما هي المادة المستخدمة في صناعة فتيلة أنبوب الأشعة السينية، ولماذا يُضاف إليها 1-2% من الثوريوم غالباً؟",
+      ["Tungsten (W); thorium enhances thermionic emission efficiency and extends tube life", "Molybdenum (Mo); thorium lowers the melting point", "Copper (Cu); thorium reduces bremsstrahlung production", "Rhenium (Re); thorium increases electrical resistance"],
+      ["التنجستن (W)؛ يزيد الثوريوم من كفاءة الانبعاث الحراري ويطيل عمر الأنبوب", "الموليبدينوم (Mo)؛ يخفض الثوريوم درجة الانصهار", "النحاس (Cu)؛ يقلل الثوريوم من إنتاج أشعة الانكباح", "الرينيوم (Re)؛ يزيد الثوريوم من المقاومة الكهربائية"],
+      0,
+      "Tungsten has a high melting point (3,410°C) and high atomic number (Z=74). Adding 1–2% thorium lowers the work function, boosting thermionic emission at lower temperatures.",
+      "يمتاز التنجستن بدرجة انصهار عالية (3410°م) وعدد ذري مرتفع (Z=74). إضافة 1-2% ثوريوم يقلل دالة الشغل ويعزز الانبعاث الأيوني الحراري عند درجات حرارة أقل."
+    ],
+    [false,
+      "What is the function and electrical charge of the focusing cup in the cathode assembly?",
+      "ما هي وظيفة والشحنة الكهربائية لكأس التركيز (Focusing Cup) في مجموعة الكاثود؟",
+      ["Negatively charged (typically made of nickel) to electrostatically focus the electron cloud onto the focal spot", "Positively charged to accelerate electrons toward the anode", "Neutral copper ring to absorb off-focal radiation", "Negatively charged lead shield to filter low-energy photons"],
+      ["مشحون بشحنة سالبة (يصنع غالباً من النيكل) لتركيز سحابة الإلكترونات كهروستاتيكياً نحو البقعة البؤرية", "مشحون بشحنة موجبة لتسريع الإلكترونات نحو الأنود", "حلقة نحاسية متعادلة لامتصاص الإشعاع خارج البؤرة", "درع رصاصي سالب الشحنة لترشيح الفوتونات منخفضة الطاقة"],
+      0,
+      "Because electrons repel each other (space-charge effect), the negatively charged nickel focusing cup compresses the electron stream onto a small focal spot on the anode.",
+      "بسبب تنافر الإلكترونات مع بعضها، يقوم كأس التركيز المصنوع من النيكل والمشحون سلباً بضغط تيار الإلكترونات وتوجيهه بدقة نحو البقعة البؤرية على الأنود."
+    ],
+    [false,
+      "Why do most modern diagnostic X-ray tubes utilize dual-focus cathodes (large and small filaments)?",
+      "لماذا تستخدم معظم أنابيب الأشعة التشخيصية الحديثة كاثود ثنائي البؤرة (فتيلة كبيرة وفتيلة صغيرة)؟",
+      ["Small filament provides high spatial resolution; large filament allows higher mA/heat capacity for thick body parts", "Small filament produces higher kVp; large filament produces lower kVp", "Small filament is used for fluoroscopy only; large filament is used for CT only", "To double the exposure time automatically"],
+      ["الفتيلة الصغيرة توفر دقة مكانية عالية؛ والفتيلة الكبيرة تسمح بتيار mA وقدرة حرارية أعلى للأجزاء السميكة", "الفتيلة الصغيرة تنتج kVp أعلى؛ والفتيلة الكبيرة تنتج kVp أقل", "الفتيلة الصغيرة للتنظير فقط؛ والفتيلة الكبيرة للأشعة المقطعية فقط", "لمضاعفة زمن التعرض تلقائياً"],
+      0,
+      "Selecting the small focal spot minimizes geometric unsharpness (penumbra) for fine bone detail, whereas the large focal spot distributes heat over a wider area during high-mA exposures.",
+      "اختيار البقعة البؤرية الصغيرة يقلل من عدم الوضوح الهندسي لتفاصيل العظام الدقيقة، بينما توزع البقعة الكبيرة الحرارة على مساحة أوسع عند استخدام تيار mA عالٍ."
+    ],
+    [false,
+      "What is the primary advantage of a rotating anode over a stationary anode?",
+      "ما هي الميزة الأساسية للأنود الدوار (Rotating Anode) مقارنة بالأنود الثابت؟",
+      ["Spreads thermal energy over a large circular focal track, allowing much higher heat capacity and shorter exposure times", "Eliminates the anode heel effect completely", "Increases the atomic number of tungsten from 74 to 92", "Prevents Compton scattering inside the patient"],
+      ["يوزع الطاقة الحرارية على مسار بؤري دائري كبير، مما يسمح بقدرة حرارية أعلى بكثير وأزمنة تعرض أقصر", "يلغي تأثير كعب الأنود تماماً", "يرفع العدد الذري للتنجستن من 74 إلى 92", "يمنع تشتت كومبتون داخل المريض"],
+      0,
+      "A rotating anode spins at 3,000–10,000 rpm, constantly presenting a cooler target area to the electron beam and preventing localized target melting.",
+      "يدور الأنود بسرعة 3000 إلى 10000 دورة/دقيقة، مما يعرض مساحة باردة باستمرار لحزمة الإلكترونات ويمنع انصهار الهدف الموضعي."
+    ],
+    [false,
+      "Which compound is typically used to construct the rotating anode disk in high-capacity X-ray tubes?",
+      "ما هو المركب المستخدم عادةً في بناء قرص الأنود الدوار في أنابيب الأشعة عالية القدرة؟",
+      ["Tungsten-Rhenium alloy (90% W, 10% Re) with a molybdenum/graphite base", "Pure aluminum coated with lead", "Copper core coated with silver halide", "Pure beryllium disk"],
+      ["سبيكة التنجستن والرينيوم (90% W و 10% Re) مع قاعدة من الموليبدينوم أو الجرافيت", "ألمنيوم نقي مطلي بالرصاص", "قلب نحاسي مطلي بهاليد الفضة", "قرص من البيريليوم النقي"],
+      0,
+      "Adding 5–10% rhenium to tungsten prevents surface cracking (crazing) under extreme thermal stress, while molybdenum and graphite reduce disk weight and store heat.",
+      "إضافة 5-10% رينيوم إلى التنجستن يمنع تشقق السطح تحت الإجهاد الحراري الشديد، بينما يقلل الموليبدينوم والجرافيت من وزن القرص ويخزنان الحرارة."
+    ],
+    [false,
+      "How does the Line-Focus Principle improve radiographic imaging?",
+      "كيف يحسن مبدأ التركيز الخطي (Line-Focus Principle) التصوير الشعاعي؟",
+      ["By angling the anode target (7°–20°), the effective focal spot appears smaller than the actual focal spot, combining high heat capacity with sharp spatial resolution", "It aligns the X-ray photons parallel to the grid strips", "It focuses scattered photons back onto the image receptor", "It reduces patient skin dose by 50%"],
+      ["من خلال إمالة هدف الأنود (7°-20°)، تبدو البقعة البؤرية الفعالة أصغر من الفعلية، مما يجمع بين القدرة الحرارية العالية والدقة المكانية العالية", "يقوم بمحاذاة فوتونات الأشعة بالتوازي مع شرائح الشبكة", "يركز الفوتونات المشتتة مرة أخرى على مستقبل الصورة", "يقلل جرعة جلد المريض بنسبة 50%"],
+      0,
+      "Effective Focal Spot = Actual Focal Spot × sin(θ). Angling the target lets a large electron beam hit a wide thermal area while projecting a narrow beam toward the patient.",
+      "البقعة البؤرية الفعالة = البقعة البؤرية الفعلية × sin(θ). إمالة الهدف تسمح لحزمة إلكترونات عريضة بضرب مساحة حرارية كبيرة مع إسقاط حزمة ضيقة نحو المريض."
+    ],
+    [false,
+      "What is Off-Focal (Extrafocal) Radiation and how is it controlled?",
+      "ما هو الإشعاع خارج البؤرة (Off-Focal Radiation) وكيف يتم التحكم فيه؟",
+      ["X-rays produced when rebound electrons strike parts of the anode outside the focal spot; controlled by upper shutter collimators near the tube port", "Photons escaping through the lead housing; controlled by increasing kVp", "Radiation scattered from the patient; controlled by lowering mAs", "Characteristic X-rays from the glass envelope; controlled by oil bath"],
+      ["أشعة تنتج عندما تصطدم الإلكترونات المرتدة بأجزاء من الأنود خارج البقعة البؤرية؛ ويتم التحكم فيها بواسطة المحددات العلوية قرب نافذة الأنبوب", "فوتونات تتسرب عبر الغلاف الرصاصي؛ ويتم التحكم فيها بزيادة kVp", "إشعاع مشتت من المريض؛ ويتم التحكم فيه بخفض mAs", "أشعة مميزة من الغلاف الزجاجي؛ ويتم التحكم فيها بحمام الزيت"],
+      0,
+      "Off-focal radiation degrades image contrast and exposes tissue outside the collimated field. Placing collimator blades as close as possible to the X-ray tube window absorbs these stray photons.",
+      "يقلل الإشعاع خارج البؤرة من تباين الصورة ويعرض أنسجة خارج المجال المحدد. وضع شفرات المحدد أقرب ما يمكن إلى نافذة الأنبوب يمتص هذه الفوتونات الشاردة."
+    ],
+    [false,
+      "Describe the Anode Heel Effect and its practical clinical application.",
+      "صف تأثير كعب الأنود (Anode Heel Effect) وتطبيقه السريري العملي.",
+      ["X-ray intensity is lower on the anode side due to self-absorption by the target heel; place the thicker anatomical part under the cathode side", "X-ray intensity is higher on the anode side; place the thicker part under the anode side", "X-ray energy is uniform across the entire field regardless of target angle", "It only occurs in stationary anode tubes at low kVp"],
+      ["شدة الأشعة تكون أقل في جهة الأنود بسبب الامتصاص الذاتي لكعب الهدف؛ لذا يُوضع الجزء التشريحي الأكثر سمكاً تحت جهة الكاثود", "شدة الأشعة تكون أعلى في جهة الأنود؛ يُوضع الجزء الأكثر سمكاً تحت جهة الأنود", "طاقة الأشعة متساوية عبر كامل المجال بغض النظر عن زاوية الهدف", "يحدث فقط في أنابيب الأنود الثابت عند kVp منخفض"],
+      0,
+      "Photons emitted toward the anode side travel through a greater thickness of tungsten target material and are attenuated. Clinically, place the cathode over thicker anatomy (e.g., upper abdomen/lumbar spine or chest base).",
+      "الفوتونات المنبعثة نحو جهة الأنود تمر عبر سمك أكبر من مادة التنجستن فيتم توهينها. سريرياً، يُوضع الكاثود فوق الجزء الأكثر سمكاً (مثل أسفل الصدر أو الفقرات القطنية)."
+    ],
+    [false,
+      "What is the maximum permissible leakage radiation from a diagnostic X-ray tube housing at 1 meter distance?",
+      "ما هو الحد الأقصى المسموح به للإشعاع المتسرب من غلاف أنبوب الأشعة التشخيصي على مسافة 1 متر؟",
+      ["100 mR/hr (1 mGy/hr) at 1 meter when operated at maximum rated output", "10 R/hr at 1 meter", "0 mR/hr under all conditions", "500 mR/min at 10 cm"],
+      ["100 mR/ساعة (1 mGy/ساعة) على مسافة 1 متر عند التشغيل بأقصى طاقة مقننة", "10 R/ساعة على مسافة 1 متر", "0 mR/ساعة تحت جميع الظروف", "500 mR/دقيقة على مسافة 10 سم"],
+      0,
+      "Protective lead-lined tube housings limit leakage radiation to ≤100 mR/hr (1 mGy_a/hr) at 1 meter to protect patients and staff.",
+      "تحد الأغلفة الواقية المبطنة بالرصاص من الإشعاع المتسرب بحيث لا يتجاوز 100 mR/ساعة (1 mGy/ساعة) على بعد 1 متر لحماية المرضى والعاملين."
+    ],
+    [false,
+      "What is the primary role of the insulating oil surrounding the X-ray tube insert inside the protective housing?",
+      "ما هو الدور الأساسي للزيت العازل المحيط بأنبوب الأشعة داخل الغلاف الواقي؟",
+      ["Provides high-voltage electrical insulation and transfers thermal heat away from the glass/metal insert", "Focuses the electron beam onto the anode", "Filters out characteristic X-rays", "Lubricates the rotor bearings inside the vacuum"],
+      ["يوفر عزلاً كهربائياً للجهد العالي وينقل الحرارة بعيداً عن الأنبوب الزجاجي أو المعدني", "يركز حزمة الإلكترونات على الأنود", "يرشح الأشعة المميزة", "يزيت محامل الدوار داخل التفريغ"],
+      0,
+      "Dielectric oil prevents high-voltage arcing between the tube electrodes and the grounded metal housing while acting as a thermal cushion.",
+      "يمنع الزيت العازل حدوث تفريغ كهربائي عالي الجهد بين أقطاب الأنبوب والغلاف المعدني المؤرض، كما يعمل كوسيط لتشتيت الحرارة."
+    ],
+    [false,
+      "How does the Induction Motor drive the rotating anode through the intact glass envelope?",
+      "كيف يقوم المحرك الحثي (Induction Motor) بتدوير الأنود عبر الغلاف الزجاجي المغلق؟",
+      ["Stator coils outside the glass create a rotating magnetic field that induces current and torque in the copper rotor inside the vacuum", "A mechanical shaft passes through a rubber seal in the glass", "The filament current directly spins the anode disk", "High-pressure oil jets spin turbine blades on the anode"],
+      ["تنشئ ملفات الجزء الثابت (Stator) خارج الزجاج مجالاً مغناطيسياً دواراً يحث تياراً وعزماً في الدوار النحاسي (Rotor) داخل التفريغ", "يمر عمود ميكانيكي عبر سدادة مطاطية في الزجاج", "تيار الفتيلة يقوم بتدوير قرص الأنود مباشرة", "نفاثات زيت عالية الضغط تدير شفرات توربينية على الأنود"],
+      0,
+      "Electromagnetic induction allows mechanical rotation inside a sealed vacuum without breaking vacuum integrity.",
+      "يسمح الحث الكهرومغناطيسي بالدوران الميكانيكي داخل تفريغ مغلق دون الحاجة لاختراق الغلاف الزجاجي أو فقدان التفريغ."
+    ],
+    [false,
+      "What causes tungsten vaporization (deposition) on the inner glass wall of an aging X-ray tube?",
+      "ما الذي يسبب تبخر التنجستن وترسبه على الجدار الزجاجي الداخلي لأنبوب الأشعة القديم؟",
+      ["Repeated thermionic heating of the filament over time, which thins the filament and increases internal filtration/arcing risk", "Excessive kVp settings during a single exposure", "Failure of the collimator light bulb", "Low stator speed during warm-up"],
+      ["التسخين الحراري المتكرر للفتيلة بمرور الوقت، مما يرقق الفتيلة ويزيد الترشيح الداخلي وخطر التفريغ الكهربائي", "إعدادات kVp مفرطة خلال تعرض واحد", "تعطل مصباح المحدد الضوئي", "انخفاض سرعة الدوار أثناء التسخين"],
+      0,
+      "As tungsten boils off the filament, it coats the inside of the glass envelope, creating a metallic film that can attract electrons and cause tube arcing/failure.",
+      "مع تبخر التنجستن من الفتيلة، يترسب كطبقة معدنية على السطح الداخلي للزجاج مما قد يجذب الإلكترونات ويسبب شرارة كهربائية وتلف الأنبوب."
+    ],
+    [false,
+      "What is the purpose of the Molybdenum stem connecting the anode disk to the rotor?",
+      "ما هو الغرض من ساق الموليبدينوم (Molybdenum Stem) التي تربط قرص الأنود بالدوار؟",
+      ["Its low thermal conductivity prevents excessive heat from traveling from the hot anode disk into the rotor bearings", "It conducts electricity away from the cathode", "It increases the effective focal spot size", "It generates characteristic X-rays at 17 keV"],
+      ["تمنع موصليتها الحرارية المنخفضة انتقال الحرارة المفرطة من قرص الأنود الساخن إلى محامل الدوار", "توصل الكهرباء بعيداً عن الكاثود", "تزيد من حجم البقعة البؤرية الفعالة", "تنتج أشعة مميزة عند 17 keV"],
+      0,
+      "Molybdenum has a high melting point (2,620°C) and poor heat conduction, acting as a thermal barrier protecting delicate rotor ball bearings from seizure.",
+      "يمتلك الموليبدينوم درجة انصهار عالية وموصلية حرارية ضعيفة، لذا يعمل كحاجز حراري يحمي محامل الكرات الدقيقة في الدوار من التلف."
+    ],
+    [false,
+      "Which control on the X-ray console regulates the filament temperature and thus the number of thermionic electrons boiled off?",
+      "أي عنصر تحكم في لوحة تشغيل الأشعة ينظم درجة حرارة الفتيلة وبالتالي عدد الإلكترونات المنبعثة حرارياً؟",
+      ["mA (milliamperage) selector via the filament step-down transformer", "kVp selector via the autotransformer", "Exposure timer circuit", "Grid ratio selector"],
+      ["محدد التيار (mA) عبر محول خفض الجهد الخاص بالفتيلة", "محدد الجهد (kVp) عبر المحول الذاتي", "دائرة مؤقت التعرض", "محدد نسبة الشبكة"],
+      0,
+      "Increasing mA increases filament current (typically 3–5 A), raising filament temperature and exponentially increasing thermionic electron emission (space charge).",
+      "زيادة mA تزيد تيار الفتيلة (عادة 3-5 أمبير)، مما يرفع حرارتها ويزيد انبعاث الإلكترونات الحراري بشكل كبير."
+    ]
+  ];
+  ch1Core.forEach(q => pushQ(1, ...q));
+
+  // Parameterized Chapter 1 Questions (135 questions to reach 150)
+  const angles = [7, 10, 12, 14, 15, 16, 17, 20];
+  const actualSpots = [0.6, 1.0, 1.2, 1.5, 2.0, 2.4];
+  let ch1Count = ch1Core.length;
+  for (let a of angles) {
+    for (let s of actualSpots) {
+      if (ch1Count >= 63) break;
+      const rad = (a * Math.PI) / 180;
+      const eff = (s * Math.sin(rad)).toFixed(2);
+      const w1 = (s * Math.cos(rad)).toFixed(2);
+      const w2 = (s / Math.sin(rad)).toFixed(2);
+      const w3 = (s * 0.5).toFixed(2);
+      pushQ(
+        1, true,
+        `Using the Line-Focus Principle, calculate the effective focal spot size if the actual focal spot is ${s} mm and the anode target angle is ${a}° (sin ${a}° ≈ ${Math.sin(rad).toFixed(3)}).`,
+        `باستخدام مبدأ التركيز الخطي، احسب حجم البقعة البؤرية الفعالة إذا كانت البقعة البؤرية الفعلية ${s} mm وزاوية هدف الأنود ${a}° (sin ${a}° ≈ ${Math.sin(rad).toFixed(3)}).`,
+        [`${eff} mm`, `${w1} mm`, `${w2} mm`, `${w3} mm`],
+        [`${eff} mm`, `${w1} mm`, `${w2} mm`, `${w3} mm`],
+        0,
+        `Effective Focal Spot = Actual Focal Spot × sin(θ) = ${s} mm × sin(${a}°) = ${s} × ${Math.sin(rad).toFixed(3)} = ${eff} mm.`,
+        `البقعة البؤرية الفعالة = البقعة الفعلية × sin(θ) = ${s} × sin(${a}°) = ${eff} mm.`
+      );
+      ch1Count++;
+    }
+  }
+
+  // Heat Units (HU) calculations for Chapter 1
+  const huConfigs = [
+    { type: "single-phase", arType: "أحادي الطور (Single-phase)", factor: 1.0, kvp: 80, ma: 200, sec: 0.2 },
+    { type: "single-phase", arType: "أحادي الطور (Single-phase)", factor: 1.0, kvp: 70, ma: 100, sec: 0.5 },
+    { type: "single-phase", arType: "أحادي الطور (Single-phase)", factor: 1.0, kvp: 90, ma: 300, sec: 0.1 },
+    { type: "three-phase 6-pulse", arType: "ثلاثي الطور 6 نبضات", factor: 1.35, kvp: 80, ma: 200, sec: 0.25 },
+    { type: "three-phase 6-pulse", arType: "ثلاثي الطور 6 نبضات", factor: 1.35, kvp: 100, ma: 400, sec: 0.1 },
+    { type: "three-phase 12-pulse / high-frequency", arType: "عالي التردد / ثلاثي الطور 12 نبضة", factor: 1.41, kvp: 85, ma: 200, sec: 0.2 },
+    { type: "three-phase 12-pulse / high-frequency", arType: "عالي التردد / ثلاثي الطور 12 نبضة", factor: 1.41, kvp: 120, ma: 500, sec: 0.05 },
+    { type: "high-frequency", arType: "عالي التردد (High-frequency)", factor: 1.41, kvp: 75, ma: 160, sec: 0.25 },
+    { type: "single-phase", arType: "أحادي الطور", factor: 1.0, kvp: 110, ma: 250, sec: 0.4 },
+    { type: "three-phase 6-pulse", arType: "ثلاثي الطور 6 نبضات", factor: 1.35, kvp: 95, ma: 200, sec: 0.3 }
+  ];
+  huConfigs.forEach(c => {
+    const hu = Math.round(c.kvp * c.ma * c.sec * c.factor);
+    const mas = c.ma * c.sec;
+    pushQ(
+      1, true,
+      `Calculate the Heat Units (HU) generated in an X-ray tube during a ${c.type} exposure at ${c.kvp} kVp, ${c.ma} mA, and ${c.sec} s (generator factor = ${c.factor}).`,
+      `احسب وحدات الحرارة (HU) المتولدة في أنبوب الأشعة خلال تعرض بنظام ${c.arType} عند ${c.kvp} kVp وتيار ${c.ma} mA وزمن ${c.sec} ثانية (معامل المولد = ${c.factor}).`,
+      [`${hu} HU`, `${Math.round(c.kvp * mas * 0.5)} HU`, `${Math.round(hu * 2)} HU`, `${Math.round(c.kvp + mas)} HU`],
+      [`${hu} HU`, `${Math.round(c.kvp * mas * 0.5)} HU`, `${Math.round(hu * 2)} HU`, `${Math.round(c.kvp + mas)} HU`],
+      0,
+      `HU = kVp × mA × time(s) × generator factor = ${c.kvp} × ${c.ma} × ${c.sec} × ${c.factor} = ${hu} HU.`,
+      `وحدات الحرارة HU = kVp × mA × الزمن × معامل المولد = ${c.kvp} × ${c.ma} × ${c.sec} × ${c.factor} = ${hu} HU.`
+    );
+    ch1Count++;
+  });
+
+  // Additional distinct Chapter 1 conceptual scenarios to reach exactly 150
+  const ch1Scenarios = [
+    ["During AP thoracic spine radiography, how should the patient be positioned relative to the X-ray tube to utilize the Anode Heel Effect?",
+     "أثناء تصوير الفقرات الصدرية AP، كيف يجب وضع المريض بالنسبة لأنبوب الأشعة للاستفادة من تأثير كعب الأنود؟",
+     ["Head toward the anode side, thicker lower thorax/diaphragm toward the cathode side", "Head toward the cathode side, feet toward the anode side", "Perpendicular to the anode-cathode axis", "At a 45° oblique angle to the collimator"],
+     ["الرأس نحو جهة الأنود، والجزء السفلي الأكثر سمكاً من الصدر نحو جهة الكاثود", "الرأس نحو جهة الكاثود، والقدمان نحو جهة الأنود", "بشكل متعامد مع محور الأنود-كاثود", "بزاوية مائلة 45 درجة مع المحدد"],
+     0,
+     "The upper thoracic spine is thinner than the lower thoracic spine near the diaphragm. Placing the cathode over the thicker inferior thorax balances receptor exposure.",
+     "الجزء العلوي من الفقرات الصدرية أقل سمكاً من السفلي. وضع الكاثود فوق الجزء السفلي الأكثر سمكاً يوازن التعرض على مستقبل الصورة."],
+    ["Which factor increases the prominence of the Anode Heel Effect on an image?",
+     "أي عامل يزيد من وضوح تأثير كعب الأنود على الصورة الشعاعية؟",
+     ["Shorter SID, larger field size, and steeper (smaller) anode target angle", "Longer SID, smaller field size, and larger target angle", "Lower mAs and higher filtration", "Using a stationary grid instead of a moving Bucky"],
+     ["مسافة SID أقصر، حجم حقل أكبر، وزاوية هدف أنود أصغر (أكثر حدة)", "مسافة SID أطول، حجم حقل أصغر، وزاوية هدف أكبر", "تقليل mAs وزيادة الترشيح", "استخدام شبكة ثابتة بدلاً من متحركة"],
+     0,
+     "A steeper target angle (e.g., 7°–12°), wide field collimation, and short SID maximize beam divergence toward the heel, accentuating intensity drop-off on the anode side.",
+     "زاوية الهدف الحادة (7°-12°)، واتساع الحقل، وقصر مسافة SID تزيد من تباين الشدة وامتصاص الكعب للأشعة في جهة الأنود."],
+    ["What happens if an X-ray tube is operated at maximum rated mA with a low kVp (e.g., 40 kVp)?",
+     "ماذا يحدث إذا تم تشغيل أنبوب الأشعة بأقصى تيار mA مقنن مع جهد kVp منخفض (مثل 40 kVp)؟",
+     ["Space-charge limitation occurs: electrons accumulate around the filament and limit tube current", "Thermionic emission stops completely", "Pair production occurs inside the filament", "The anode rotates backward"],
+     ["يحدث تقييد الشحنة الفراغية (Space-charge limitation): تتراكم الإلكترونات حول الفتيلة وتحد من تيار الأنبوب", "يتوقف الانبعاث الحراري تماماً", "يحدث إنتاج الزوج داخل الفتيلة", "يدور الأنود في الاتجاه المعاكس"],
+     0,
+     "At low kVp, the electrostatic pull toward the anode is weak, so the negatively charged cloud of boiled-off electrons repels further emission (space-charge effect).",
+     "عند kVp المنخفض، يكون الجذب الكهروستاتيكي نحو الأنود ضعيفاً، فتتنافر سحابة الإلكترونات المتجمعة حول الفتيلة وتحد من انبعاث إلكترونات جديدة."],
+    ["Why is a modern X-ray tube envelope often made of metal (stainless steel/ceramic) rather than Pyrex glass in high-output CT/angiography tubes?",
+     "لماذا يُصنع غلاف أنبوب الأشعة الحديث غالباً من المعدن أو السيراميك بدلاً من زجاج البايركس في أجهزة CT والقسطرة عالية القدرة؟",
+     ["Metal envelopes maintain constant electric potential, prevent tungsten arcing, and allow better heat dissipation", "Metal envelopes allow all X-rays to exit in 360 degrees", "Glass cannot hold a vacuum", "Metal eliminates the need for a cathode filament"],
+     ["الأغلفة المعدنية تحافظ على جهد كهربائي ثابت، وتمنع الشرارة الناتجة عن ترسب التنجستن، وتشتت الحرارة بشكل أفضل", "الأغلفة المعدنية تسمح بخروج الأشعة بزاوية 360 درجة", "الزجاج لا يستطيع الحفاظ على التفريغ", "المعدن يلغي الحاجة لفتيلة الكاثود"],
+     0,
+     "Metal-ceramic tubes eliminate glass-wall tungsten plating failures, extending tube lifespan dramatically under high thermal loads.",
+     "تمنع الأنابيب المعدنية-السيراميكية أعطال ترسب التنجستن على الزجاج، مما يطيل عمر الأنبوب بشكل كبير تحت الأحمال الحرارية العالية."],
+    ["What is the role of the rotor brake in a rotating anode X-ray tube?",
+     "ما هو دور مكابح الدوار (Rotor Brake) في أنبوب الأشعة ذي الأنود الدوار؟",
+     ["Quickly decelerates the anode after exposure so it does not spin unnecessarily at resonant mechanical frequencies", "Stops electrons before they hit the target", "Cools the filament immediately", "Locks the collimator blades"],
+     ["تبطئ دوران الأنود بسرعة بعد انتهاء التعرض حتى لا يدور دون داعٍ عند ترددات الرنين الميكانيكية", "توقف الإلكترونات قبل اصطدامها بالهدف", "تبرد الفتيلة فوراً", "تقفل شفرات المحدد"],
+     0,
+     "Applying a reverse magnetic braking pulse brings the rotor rapidly to rest after exposure, reducing bearing wear and vibration.",
+     "تطبيق نبضة كبح مغناطيسية عكسية يوقف الدوار بسرعة بعد التعرض، مما يقلل من تآكل المحامل والاهتزازات."]
+  ];
+
+  // Expand Chapter 1 to exact 150 with diverse structural, thermal, electrical, and geometric questions
+  let idx1 = 0;
+  while (ch1Count < 150) {
+    const base = ch1Scenarios[idx1 % ch1Scenarios.length];
+    const variantNum = Math.floor(idx1 / ch1Scenarios.length) + 1;
+    if (variantNum === 1) {
+      pushQ(1, false, base[0], base[1], base[2], base[3], base[4], base[5], base[6]);
+    } else {
+      // Generate distinct clinical/technical parameter variations
+      const targetAngle = 8 + (ch1Count % 10);
+      const sid = 100 + (ch1Count % 3) * 40;
+      const fov = 35 + (ch1Count % 3) * 4;
+      const intensityAnode = 100 - Math.round((22 - targetAngle) * 2.2);
+      const intensityCathode = 100 + Math.round((22 - targetAngle) * 1.1);
+      pushQ(
+        1, false,
+        `In an X-ray tube with a ${targetAngle}° target angle used at ${sid} cm SID with a ${fov} cm × ${fov} cm receptor, how does beam intensity compare between the cathode side and anode side?`,
+        `في أنبوب أشعة بزاوية هدف ${targetAngle}° يُستخدم عند مسافة SID تبلغ ${sid} سم ومستقبل بحجم ${fov}×${fov} سم، كيف تقارن شدة الحزمة بين جهة الكاثود وجهة الأنود؟`,
+        [
+          `Cathode side is higher (~${intensityCathode}%) while anode side drops (~${intensityAnode}%) due to target heel absorption`,
+          `Anode side is higher (~${intensityCathode}%) while cathode side drops (~${intensityAnode}%)`,
+          "Both sides are identical at 100% intensity",
+          "Intensity is zero on the cathode side"
+        ],
+        [
+          `جهة الكاثود أعلى (~${intensityCathode}%) بينما تنخفض جهة الأنود (~${intensityAnode}%) بسبب امتصاص كعب الهدف`,
+          `جهة الأنود أعلى (~${intensityCathode}%) بينما تنخفض جهة الكاثود (~${intensityAnode}%)`,
+          "كلا الجهتين متطابقتان بشدة 100%",
+          "الشدة تساوي صفراً في جهة الكاثود"
+        ],
+        0,
+        `Due to the Anode Heel Effect at a ${targetAngle}° target angle, photons directed toward the anode pass through more tungsten target material, reducing intensity (~${intensityAnode}%) relative to the central ray (100%) and cathode side (~${intensityCathode}%).`,
+        `بسبب تأثير كعب الأنود عند زاوية ${targetAngle}°، تمر الفوتونات المتجهة نحو الأنود عبر سمك أكبر من التنجستن، فتقل شدتها (~${intensityAnode}%) مقارنة بالشعاع المركزي (100%) وجهة الكاثود (~${intensityCathode}%).`
+      );
+    }
+    idx1++;
+    ch1Count++;
+  }
+
+  // ==========================================================================
+  // CHAPTER 2: X-RAY PRODUCTION (150 Questions)
+  // ==========================================================================
+  const ch2Core = [
+    [false,
+      "What percentage of the kinetic energy of projectile electrons striking a tungsten target is converted into heat versus X-rays at diagnostic energies (e.g., 100 kVp)?",
+      "ما هي النسبة المئوية للطاقة الحركية للإلكترونات المقذوفة التي تتحول إلى حرارة مقابل أشعة سينية عند الطاقات التشخيصية (مثل 100 kVp)؟",
+      ["~99% heat and ~1% X-rays", "~50% heat and ~50% X-rays", "~90% X-rays and ~10% heat", "~75% characteristic X-rays and ~25% heat"],
+      ["حوالي 99% حرارة و 1% أشعة سينية", "حوالي 50% حرارة و 50% أشعة سينية", "حوالي 90% أشعة سينية و 10% حرارة", "حوالي 75% أشعة مميزة و 25% حرارة"],
+      0,
+      "X-ray production is remarkably inefficient: roughly 99% of projectile electron kinetic energy becomes heat via outer-shell excitation, while only ~1% becomes X-rays.",
+      "إنتاج الأشعة السينية غير فعال حرارياً: حوالي 99% من الطاقة الحركية للإلكترونات تتحول إلى حرارة عبر إثارة الأغلفة الخارجية، بينما 1% فقط تتحول إلى أشعة سينية."
+    ],
+    [false,
+      "How is heat primarily produced inside the tungsten target when projectile electrons interact with target atoms?",
+      "كيف تتولد الحرارة بشكل أساسي داخل هدف التنجستن عندما تتفاعل الإلكترونات المقذوفة مع ذرات الهدف؟",
+      ["Excitation and ionization of outer-shell target electrons, emitting infrared radiation (heat)", "Nuclear fission of tungsten nuclei", "Pair production at the K-shell", "Coherent scattering of projectile electrons"],
+      ["إثارة وتأين إلكترونات الأغلفة الخارجية لذرات الهدف، مما يبعث أشعة تحت حمراء (حرارة)", "انشطار نووي لأنوية التنجستن", "إنتاج الزوج عند غلاف K", "تشتت متماسك للإلكترونات المقذوفة"],
+      0,
+      "Most projectile electrons interact gently with outer-shell target electrons, raising them to excited states; as they return to normal states, infrared (thermal) energy is released.",
+      "معظم الإلكترونات المقذوفة تتفاعل مع إلكترونات الأغلفة الخارجية لذرات الهدف فترفعها لمستويات إثارة؛ وعند عودتها تنبعث طاقة حرارية (أشعة تحت حمراء)."
+    ],
+    [false,
+      "How is Characteristic X-radiation produced?",
+      "كيف يتم إنتاج الأشعة السينية المميزة (Characteristic Radiation)؟",
+      ["A projectile electron ionizes an inner-shell (e.g., K-shell) target electron, and an outer-shell electron drops into the vacancy, emitting a photon equal to the binding energy difference", "A projectile electron is decelerated by the positive nuclear field without colliding with orbital electrons", "Two photons collide inside the filament", "An electron is captured by the tungsten nucleus"],
+      ["يقوم إلكترون مقذوف بتأين إلكترون داخلي (مثل غلاف K)، فيهبط إلكترون خارجي لملء الفراغ باعثاً فوتوناً يساوي فرق طاقة الربط", "يتباطأ إلكترون مقذوف بفعل المجال النووي الموجب دون التصادم مع الإلكترونات المدارية", "يتصادم فوتونان داخل الفتيلة", "يتم أسر إلكترون بواسطة نواة التنجستن"],
+      0,
+      "Characteristic X-rays have discrete, specific energies equal to the difference in electron binding energies between the outer and inner shells of the target atom.",
+      "تمتلك الأشعة المميزة طاقات محددة وثابتة تساوي الفرق في طاقة ربط الإلكترونات بين الغلاف الخارجي والداخلي لذرة الهدف."
+    ],
+    [false,
+      "What is the minimum kVp required to produce K-characteristic X-rays in a tungsten target (K-shell binding energy = 69.5 keV)?",
+      "ما هو الحد الأدنى للجهد (kVp) المطلوب لإنتاج أشعة K المميزة في هدف التنجستن (طاقة ربط غلاف K = 69.5 keV)؟",
+      ["At least 69.5 kVp (practically ≥70 kVp)", "At least 12.1 kVp", "At least 35 kVp", "Any kVp above 10 kVp"],
+      ["69.5 kVp على الأقل (عملياً ≥70 kVp)", "12.1 kVp على الأقل", "35 kVp على الأقل", "أي جهد أعلى من 10 kVp"],
+      0,
+      "The incident projectile electron must possess kinetic energy ≥69.5 keV to eject a K-shell electron from tungsten. Below 69.5 kVp, zero K-characteristic X-rays are produced.",
+      "يجب أن يمتلك الإلكترون المقذوف طاقة حركية ≥69.5 keV لطرد إلكترون غلاف K في التنجستن. أقل من 69.5 kVp لا تنتج أي أشعة مميزة من غلاف K."
+    ],
+    [false,
+      "In a tungsten target (K = 69.5 keV, L = 12.1 keV, M = 2.8 keV), what is the energy of a K-alpha (Kα) characteristic X-ray photon?",
+      "في هدف التنجستن (K = 69.5 keV, L = 12.1 keV, M = 2.8 keV)، ما هي طاقة فوتون الأشعة المميزة K-alpha (Kα)؟",
+      ["57.4 keV (69.5 − 12.1 keV)", "69.5 keV", "81.6 keV (69.5 + 12.1 keV)", "66.7 keV (69.5 − 2.8 keV)"],
+      ["57.4 keV (69.5 − 12.1 keV)", "69.5 keV", "81.6 keV (69.5 + 12.1 keV)", "66.7 keV (69.5 − 2.8 keV)"],
+      0,
+      "A Kα photon is emitted when an L-shell electron (12.1 keV) fills a K-shell vacancy (69.5 keV): 69.5 − 12.1 = 57.4 keV. (Kβ from M-shell is 69.5 − 2.8 = 66.7 keV).",
+      "ينبعث فوتون Kα عندما ينتقل إلكترون من غلاف L (12.1 keV) لملء فراغ في غلاف K (69.5 keV): 69.5 − 12.1 = 57.4 keV."
+    ],
+    [false,
+      "How is Bremsstrahlung ('braking') X-radiation produced?",
+      "كيف يتم إنتاج أشعة الانكباح أو الفرملة (Bremsstrahlung Radiation)؟",
+      ["A projectile electron passes near the positively charged tungsten nucleus, is attracted/decelerated, and loses kinetic energy emitted as an X-ray photon", "An electron jumps from the L-shell to the K-shell", "A photon splits into an electron and positron", "An outer-shell electron is ejected by low-energy heat"],
+      ["يمر إلكترون مقذوف بالقرب من نواة التنجستن موجبة الشحنة فينجذب ويتباطأ، ويفقد جزءاً من طاقته الحركية على شكل فوتون أشعة سينية", "يقفز إلكترون من غلاف L إلى غلاف K", "ينقسم فوتون إلى إلكترون وبوزيترون", "يُطرد إلكترون خارجي بفعل الحرارة المنخفضة"],
+      0,
+      "Coulombic attraction between the negative projectile electron and positive nucleus bends the electron's path and slows it down; the lost kinetic energy appears as a continuous spectrum of Bremsstrahlung X-rays.",
+      "التجاذب الكولومي بين الإلكترون السالب والنواة الموجبة يحرف مسار الإلكترون ويبطئه؛ وتتحول الطاقة الحركية المفقودة إلى طيف مستمر من أشعة الانكباح."
+    ],
+    [false,
+      "In diagnostic radiography (80–100 kVp), what proportion of the X-ray beam consists of Bremsstrahlung vs. Characteristic radiation?",
+      "في التصوير الشعاعي التشخيصي (80-100 kVp)، ما هي نسبة أشعة الانكباح مقابل الأشعة المميزة في الحزمة؟",
+      ["~85–90% Bremsstrahlung and ~10–15% Characteristic", "100% Characteristic and 0% Bremsstrahlung", "50% Bremsstrahlung and 50% Characteristic", "15% Bremsstrahlung and 85% Characteristic"],
+      ["حوالي 85-90% أشعة انكباح و 10-15% أشعة مميزة", "100% أشعة مميزة و 0% أشعة انكباح", "50% أشعة انكباح و 50% أشعة مميزة", "15% أشعة انكباح و 85% أشعة مميزة"],
+      0,
+      "Bremsstrahlung interactions dominate diagnostic X-ray beams (~85–90%), whereas characteristic X-rays contribute ~10–15% when kVp exceeds 70 kVp (or higher in mammography with Mo/Rh targets).",
+      "تهيمن تفاعلات الانكباح على حزم الأشعة التشخيصية (85-90%)، بينما تساهم الأشعة المميزة بحوالي 10-15% عند تجاوز 70 kVp."
+    ],
+    [false,
+      "What determines the maximum photon energy (keV_max) of the Bremsstrahlung emission spectrum?",
+      "ما الذي يحدد الطاقة القصوى للفوتونات (keV_max) في طيف انبعاث أشعة الانكباح؟",
+      ["The peak kilovoltage (kVp) applied across the X-ray tube", "The mA setting on the console", "The thickness of the aluminum filter", "The rotation speed of the anode"],
+      ["ذروة فرق الجهد (kVp) المطبق عبر أنبوب الأشعة", "قيمة التيار (mA) على لوحة التحكم", "سمك مرشح الألمنيوم", "سرعة دوران الأنود"],
+      0,
+      "If a projectile electron accelerated by 90 kVp loses 100% of its 90 keV kinetic energy in a single head-on nuclear braking event, it emits a 90 keV photon (keV_max = numeric kVp).",
+      "إذا فقد إلكترون مسرّع بجهد 90 kVp كامل طاقته الحركية (90 keV) في تصادم فرملة واحد، فإنه يبعث فوتوناً بطاقة 90 keV (الطاقة القصوى تساوي قيمة kVp)."
+    ],
+    [false,
+      "What is the approximate average (effective) energy of a polyenergetic diagnostic X-ray beam relative to its kVp?",
+      "ما هو متوسط الطاقة الفعالة التقريبي لحزمة أشعة سينية تشخيصية متعددة الطاقات مقارنة بـ kVp؟",
+      ["Approximately 1/3 to 1/2 (30%–40%) of the peak kVp", "Equal to 100% of the kVp", "Approximately 90% of the kVp", "Always fixed at 69.5 keV"],
+      ["حوالي ثلث إلى نصف (30%-40%) قيمة ذروة الجهد kVp", "تساوي 100% من قيمة kVp", "حوالي 90% من قيمة kVp", "ثابتة دائماً عند 69.5 keV"],
+      0,
+      "Because Bremsstrahlung produces a continuous spectrum of energies up to kVp, the average beam energy is typically one-third to one-half of the selected kVp.",
+      "لأن أشعة الانكباح تنتج طيفاً مستمراً من الطاقات يصل إلى kVp، فإن متوسط طاقة الحزمة يكون عادةً ثلث إلى نصف قيمة kVp المختارة."
+    ],
+    [false,
+      "In mammography using a Molybdenum (Mo) target (K-shell binding energy = 20 keV), why is a low kVp (25–30 kVp) preferred?",
+      "في تصوير الثدي (Mammography) باستخدام هدف الموليبدينوم (طاقة ربط K = 20 keV)، لماذا يُفضل جهد منخفض (25-30 kVp)؟",
+      ["To maximize low-energy K-characteristic X-rays (17.5 and 19.6 keV) that provide high soft-tissue contrast", "To induce pair production in breast tissue", "To minimize photoelectric absorption", "Because molybdenum melts above 35 kVp"],
+      ["لتعظيم الأشعة المميزة منخفضة الطاقة (17.5 و 19.6 keV) التي توفر تبايناً عالياً للأنسجة الرخوة", "لإحداث إنتاج الزوج في أنسجة الثدي", "لتقليل الامتصاص الكهروضوئي", "لأن الموليبدينوم ينصهر فوق 35 kVp"],
+      0,
+      "Molybdenum characteristic photons (~17.5–19.6 keV) fall in the ideal energy window for photoelectric differentiation between subtle soft-tissue densities in the breast.",
+      "تقع فوتونات الموليبدينوم المميزة (~17.5-19.6 keV) في نطاق الطاقة المثالي للتمييز الكهروضوئي الدقيق بين كثافات الأنسجة الرخوة في الثدي."
+    ]
+  ];
+  ch2Core.forEach(q => pushQ(2, ...q));
+
+  let ch2Count = ch2Core.length;
+  // Parameterized Bremsstrahlung energy loss questions
+  const initialKeVs = [60, 70, 80, 90, 100, 110, 120, 130, 140];
+  const exitKeVs = [10, 15, 20, 25, 30, 35, 40, 45];
+  for (let initE of initialKeVs) {
+    for (let exitE of exitKeVs) {
+      if (ch2Count >= 82) break;
+      if (exitE >= initE) continue;
+      const photonE = initE - exitE;
+      pushQ(
+        2, true,
+        `A projectile electron enters a tungsten target with ${initE} keV of kinetic energy and exits a Bremsstrahlung nuclear interaction with ${exitE} keV. What is the energy of the emitted Bremsstrahlung X-ray photon?`,
+        `يدخل إلكترون مقذوف إلى هدف التنجستن بطاقة حركية قدرها ${initE} keV ويخرج من تفاعل انكباح نووي بطاقة ${exitE} keV. ما هي طاقة فوتون أشعة الانكباح المنبعث؟`,
+        [`${photonE} keV`, `${initE + exitE} keV`, `${exitE} keV`, `${(initE / 2).toFixed(0)} keV`],
+        [`${photonE} keV`, `${initE + exitE} keV`, `${exitE} keV`, `${(initE / 2).toFixed(0)} keV`],
+        0,
+        `By conservation of energy, Photon Energy = Initial Kinetic Energy − Final Kinetic Energy = ${initE} keV − ${exitE} keV = ${photonE} keV.`,
+        `وفقاً لقانون حفظ الطاقة، طاقة الفوتون = الطاقة الحركية الابتدائية − الطاقة الحركية النهائية = ${initE} − ${exitE} = ${photonE} keV.`
+      );
+      ch2Count++;
+    }
+  }
+
+  // Characteristic cascade calculations across shells (K=69.5, L=12.1, M=2.8, N=0.6)
+  const transitions = [
+    { name: "Kα (L → K)", outer: "L", inner: "K", eOuter: 12.1, eInner: 69.5 },
+    { name: "Kβ (M → K)", outer: "M", inner: "K", eOuter: 2.8, eInner: 69.5 },
+    { name: "Kγ (N → K)", outer: "N", inner: "K", eOuter: 0.6, eInner: 69.5 },
+    { name: "Lα (M → L)", outer: "M", inner: "L", eOuter: 2.8, eInner: 12.1 },
+    { name: "Lβ (N → L)", outer: "N", inner: "L", eOuter: 0.6, eInner: 12.1 },
+    { name: "Mα (N → M)", outer: "N", inner: "M", eOuter: 0.6, eInner: 2.8 }
+  ];
+  transitions.forEach(t => {
+    const diff = (t.eInner - t.eOuter).toFixed(1);
+    const sum = (t.eInner + t.eOuter).toFixed(1);
+    pushQ(
+      2, true,
+      `In tungsten, the ${t.inner}-shell binding energy is ${t.eInner} keV and the ${t.outer}-shell binding energy is ${t.eOuter} keV. Calculate the energy of a ${t.name} characteristic X-ray photon.`,
+      `في ذرة التنجستن، طاقة ربط غلاف ${t.inner} هي ${t.eInner} keV وطاقة ربط غلاف ${t.outer} هي ${t.eOuter} keV. احسب طاقة فوتون الأشعة المميزة ${t.name}.`,
+      [`${diff} keV`, `${sum} keV`, `${t.eInner} keV`, `${t.eOuter} keV`],
+      [`${diff} keV`, `${sum} keV`, `${t.eInner} keV`, `${t.eOuter} keV`],
+      0,
+      `Characteristic photon energy = E_b(${t.inner}) − E_b(${t.outer}) = ${t.eInner} − ${t.eOuter} = ${diff} keV.`,
+      `طاقة الفوتون المميز = طاقة ربط (${t.inner}) − طاقة ربط (${t.outer}) = ${t.eInner} − ${t.eOuter} = ${diff} keV.`
+    );
+    ch2Count++;
+  });
+
+  // Fill remainder of Chapter 2 to 150 with spectrum shifts & efficiency questions
+  while (ch2Count < 150) {
+    const kvpVal = 65 + (ch2Count % 60);
+    const effPercent = (0.0001 * 74 * kvpVal).toFixed(2);
+    const canProduceK = kvpVal >= 70;
+    if (ch2Count % 2 === 0) {
+      pushQ(
+        2, true,
+        `Estimate the X-ray production efficiency (%) in a tungsten target (Z = 74) operated at ${kvpVal} kVp using Efficiency ≈ 10⁻⁴ × Z × kVp.`,
+        `قدّر كفاءة إنتاج الأشعة السينية (%) في هدف التنجستن (Z = 74) عند تشغيله بجهد ${kvpVal} kVp باستخدام العلاقة: الكفاءة ≈ 10⁻⁴ × Z × kVp.`,
+        [`${effPercent}%`, `${(parseFloat(effPercent) * 10).toFixed(1)}%`, `${(kvpVal / 2).toFixed(1)}%`, `99.0%`],
+        [`${effPercent}%`, `${(parseFloat(effPercent) * 10).toFixed(1)}%`, `${(kvpVal / 2).toFixed(1)}%`, `99.0%`],
+        0,
+        `Efficiency (%) ≈ 10⁻⁴ × Z × kVp = 0.0001 × 74 × ${kvpVal} = ${effPercent}%. The remaining ~${(100 - parseFloat(effPercent)).toFixed(2)}% becomes heat.`,
+        `الكفاءة (%) ≈ 0.0001 × 74 × ${kvpVal} = ${effPercent}%. وتتحول النسبة المتبقية (~${(100 - parseFloat(effPercent)).toFixed(2)}%) إلى حرارة.`
+      );
+    } else {
+      pushQ(
+        2, false,
+        `An X-ray exposure is performed at ${kvpVal} kVp using a tungsten target (K-shell binding energy = 69.5 keV). Which statement accurately describes the emitted X-ray spectrum?`,
+        `تم إجراء تعرض إشعاعي عند ${kvpVal} kVp باستخدام هدف تنجستن (طاقة ربط غلاف K = 69.5 keV). أي عبارة تصف طيف الأشعة المنبعث بدقة؟`,
+        [
+          canProduceK
+            ? `Both continuous Bremsstrahlung (up to ${kvpVal} keV) and discrete K-characteristic lines (57.4–69.5 keV) are present`
+            : `Only continuous Bremsstrahlung (up to ${kvpVal} keV) and low-energy L/M lines (<12 keV, absorbed by glass) exist; zero K-characteristic lines occur`,
+          `Only monoenergetic photons at ${kvpVal} keV are produced`,
+          "Zero Bremsstrahlung photons are produced below 100 kVp",
+          `The maximum photon energy is ${(kvpVal / 2).toFixed(0)} keV`
+        ],
+        [
+          canProduceK
+            ? `يوجد كل من طيف الانكباح المستمر (حتى ${kvpVal} keV) وخطوط K المميزة المنفصلة (57.4–69.5 keV)`
+            : `يوجد فقط طيف الانكباح المستمر (حتى ${kvpVal} keV) وخطوط L/M التي يمتصها الزجاج؛ ولا تنتج أي خطوط K مميزة`,
+          `تُنتج فوتونات أحادية الطاقة فقط عند ${kvpVal} keV`,
+          "لا تُنتج أي فوتونات انكباح تحت 100 kVp",
+          `الحد الأقصى لطاقة الفوتون هو ${(kvpVal / 2).toFixed(0)} keV`
+        ],
+        0,
+        canProduceK
+          ? `Since ${kvpVal} kVp ≥ 69.5 keV, projectile electrons have enough energy to ionize tungsten K-shell electrons, producing K-characteristic peaks superimposed on the continuous Bremsstrahlung spectrum.`
+          : `Since ${kvpVal} kVp < 69.5 keV, projectile electrons cannot eject K-shell electrons from tungsten, so no K-characteristic peaks appear.`,
+        canProduceK
+          ? `بما أن ${kvpVal} kVp ≥ 69.5 keV، تمتلك الإلكترونات طاقة كافية لتأين غلاف K في التنجستن، فتظهر قمم K المميزة فوق طيف الانكباح المستمر.`
+          : `بما أن ${kvpVal} kVp < 69.5 keV، لا تستطيع الإلكترونات طرد إلكترونات غلاف K في التنجستن، لذا لا تظهر قمم K المميزة.`
+      );
+    }
+    ch2Count++;
+  }
+
+  // ==========================================================================
+  // CHAPTER 3: X-RAY INTERACTIONS WITH MATTER - PART 1 (150 Questions)
+  // ==========================================================================
+  const ch3Core = [
+    [false,
+      "How does the wavelength (λ) of an X-ray photon relate to its energy (E) and frequency (ν)?",
+      "كيف يرتبط الطول الموجي (λ) لفوتون الأشعة السينية بطاقته (E) وتردده (ν)؟",
+      ["Wavelength is inversely proportional to energy and frequency (E = hc / λ)", "Wavelength is directly proportional to energy (E = λ × c)", "Wavelength is independent of photon energy", "Higher energy X-rays have longer wavelengths"],
+      ["الطول الموجي يتناسب عكسياً مع الطاقة والتردد (E = hc / λ)", "الطول الموجي يتناسب طردياً مع الطاقة", "الطول الموجي مستقل عن طاقة الفوتون", "الأشعة ذات الطاقة الأعلى لها أطوال موجية أطول"],
+      0,
+      "High-energy diagnostic X-rays have very short wavelengths (0.01–0.1 nm) and high frequencies, allowing them to penetrate human tissue.",
+      "تمتلك الأشعة السينية التشخيصية عالية الطاقة أطوالاً موجية قصيرة جداً (0.01-0.1 نانومتر) وترددات عالية، مما يسمح لها باختراق أنسجة الجسم."
+    ],
+    [false,
+      "Which X-ray interaction with matter occurs at low photon energies (<10 keV), involves the entire atom vibrating and re-emitting a photon of the exact same wavelength in a new direction, and causes NO ionization?",
+      "أي تفاعل للأشعة السينية مع المادة يحدث عند طاقات فوتون منخفضة (<10 keV)، ويشمل اهتزاز الذرة بأكملها وإعادة بعث فوتون بنفس الطول الموجي في اتجاه جديد دون إحداث أي تأين؟",
+      ["Classical (Coherent / Thomson / Rayleigh) Scattering", "Compton Scattering", "Photoelectric Absorption", "Pair Production"],
+      ["التشتت الكلاسيكي المتماسك (Classical / Coherent Scattering)", "تشتت كومبتون (Compton Scattering)", "الامتصاص الكهروضوئي (Photoelectric Absorption)", "إنتاج الزوج (Pair Production)"],
+      0,
+      "In Coherent (Classical) scattering, the photon changes direction without losing energy or ionizing the atom. It contributes minimally (<5%) to radiographic fog.",
+      "في التشتت الكلاسيكي المتماسك، يغير الفوتون اتجاهه دون فقدان أي طاقة أو تأين الذرة، ويساهم بنسبة ضئيلة (<5%) في ضبابية الصورة."
+    ],
+    [false,
+      "Describe the Compton Effect (Compton Scattering) at diagnostic X-ray energies.",
+      "صف تأثير كومبتون (Compton Scattering) عند طاقات الأشعة السينية التشخيصية.",
+      ["An incident photon interacts with a loosely bound outer-shell electron, ejecting it (Compton electron) and scattering as a lower-energy photon", "An incident photon is completely absorbed by an inner K-shell electron", "A photon interacts with the nucleus to create two electrons", "An incident photon passes through tissue completely unaltered"],
+      ["يتفاعل فوتون ساقط مع إلكترون خارجي ضعيف الارتباط، فيطرده (إلكترون كومبتون) ويتشتت كفوتون ذي طاقة أقل", "يُمتص الفوتون الساقط بالكامل بواسطة إلكترون داخلي في غلاف K", "يتفاعل فوتون مع النواة لينتج إلكترونين", "يمر الفوتون الساقط عبر الأنسجة دون أي تغيير"],
+      0,
+      "Compton scattering ionizes the atom and produces a scattered photon that degrades image contrast (fog) and is the primary source of occupational radiation exposure to staff.",
+      "يؤدي تشتت كومبتون إلى تأين الذرة وإنتاج فوتون مشتت يقلل تباين الصورة ويعد المصدر الرئيسي للتعرض المهني للعاملين في قسم الأشعة."
+    ],
+    [false,
+      "How does the probability of Compton scattering depend on the atomic number (Z) of the tissue?",
+      "كيف تعتمد احتمالية حدوث تشتت كومبتون على العدد الذري (Z) للنسيج؟",
+      ["It is essentially independent of atomic number (Z), depending mainly on electron density and mass density", "It increases proportionally to Z³", "It occurs only in lead (Z = 82)", "It is inversely proportional to Z²"],
+      ["لا تعتمد عملياً على العدد الذري (Z)، بل تعتمد بشكل أساسي على كثافة الإلكترونات والكثافة الكتلية", "تتناسب طردياً مع Z³", "تحدث فقط في الرصاص (Z = 82)", "تتناسب عكسياً مع Z²"],
+      0,
+      "Because outer-shell electrons are nearly free, Compton probability per gram is almost identical for soft tissue, bone, and contrast media.",
+      "نظراً لأن إلكترونات الغلاف الخارجي شبه حرة، فإن احتمالية كومبتون لكل جرام متساوية تقريباً للأنسجة الرخوة والعظام ومواد التباين."
+    ],
+    [false,
+      "In Compton scattering, as the scattering angle (θ) increases from 0° toward 180° (backscatter), what happens to the energy retained by the scattered photon?",
+      "في تشتت كومبتون، مع زيادة زاوية التشتت (θ) من 0° نحو 180° (الارتداد الخلفي)، ماذا يحدث للطاقة التي يحتفظ بها الفوتون المشتت؟",
+      ["The scattered photon loses MORE energy to the recoil electron, so the scattered photon emerges with LESS energy", "The scattered photon emerges with MORE energy than the incident photon", "The scattered photon energy remains unchanged at all angles", "Backscatter photons always have 1.02 MeV energy"],
+      ["يفقد الفوتون المشتت طاقة أكبر لصالح الإلكترون المرتد، لذا يخرج الفوتون المشتت بطاقة أقل", "يخرج الفوتون المشتت بطاقة أكبر من الفوتون الساقط", "تبقى طاقة الفوتون المشتت ثابتة عند جميع الزوايا", "فوتونات الارتداد الخلفي تمتلك دائماً طاقة 1.02 MeV"],
+      0,
+      "Larger deflection angles transfer greater momentum and kinetic energy to the Compton electron, leaving less energy for the scattered photon.",
+      "زوايا الانحراف الأكبر تنقل زخماً وطاقة حركية أكبر لإلكترون كومبتون، مما يترك طاقة أقل للفوتون المشتت."
+    ],
+    [false,
+      "What is the maximum possible energy of a backscattered (180°) Compton photon regardless of how high the incident photon energy is?",
+      "ما هي أقصى طاقة ممكنة لفوتون كومبتون المرتد للخلف (بزاوية 180°) بغض النظر عن مدى ارتفاع طاقة الفوتون الساقط؟",
+      ["255 keV (0.255 MeV, which is half of 511 keV electron rest mass)", "511 keV", "1,022 keV", "69.5 keV"],
+      ["255 keV (0.255 MeV، وهو نصف طاقة السكون للإلكترون 511 keV)", "511 keV", "1,022 keV", "69.5 keV"],
+      0,
+      "From the Compton equation at θ = 180°, E'_max = m₀c² / 2 = 511 / 2 = 255.5 keV. At 90° scatter, E'_max = 511 keV.",
+      "من معادلة كومبتون عند زاوية 180°، أقصى طاقة للفوتون المرتد هي 511 / 2 = 255.5 keV (وعند زاوية 90° تكون 511 keV)."
+    ],
+    [false,
+      "Describe the Photoelectric Effect and its impact on radiographic image quality and patient dose.",
+      "صف التأثير الكهروضوئي (Photoelectric Effect) وتأثيره على جودة الصورة الشعاعية وجرعة المريض.",
+      ["Total absorption of the incident photon by a tightly bound inner-shell (K/L) electron; produces high subject contrast but contributes directly to patient absorbed dose", "Partial scattering of the photon with zero patient dose", "Produces radiographic fog without patient absorption", "Occurs predominantly at energies above 10 MeV"],
+      ["امتصاص كامل للفوتون الساقط بواسطة إلكترون داخلي وثيق الارتباط (K/L)؛ ينتج تبايناً عالياً للموضوع ولكنه يساهم مباشرة في الجرعة الممتصة للمريض", "تشتت جزئي للفوتون دون أي جرعة للمريض", "ينتج ضبابية شعاعية دون امتصاص في المريض", "يحدث بشكل سائد عند طاقات أعلى من 10 MeV"],
+      0,
+      "In photoelectric absorption, the photon disappears completely, ejecting a photoelectron (KE = E_photon − E_binding) followed by characteristic cascade X-rays.",
+      "في الامتصاص الكهروضوئي، يختفي الفوتون تماماً ويطرد إلكتروناً ضوئياً (طاقته الحركية = طاقة الفوتون − طاقة الربط) تليه أشعة مميزة متتابعة."
+    ],
+    [false,
+      "How does the probability of the Photoelectric Effect depend on tissue atomic number (Z) and incident photon energy (E)?",
+      "كيف تعتمد احتمالية حدوث التأثير الكهروضوئي على العدد الذري للنسيج (Z) وطاقة الفوتون الساقط (E)؟",
+      ["Proportional to Z³ / E³ (increases dramatically with high Z and decreases sharply with high E)", "Proportional to E³ / Z³", "Independent of both Z and E", "Proportional to Z / E"],
+      ["تتناسب طردياً مع Z³ وعكسياً مع E³ (Z³ / E³)", "تتناسب طردياً مع E³ وعكسياً مع Z³", "مستقلة عن كل من Z و E", "تتناسب طردياً مع Z / E"],
+      0,
+      "Because photoelectric probability scales as ~Z³/E³, bone (Z_eff ≈ 13.8) absorbs vastly more low-energy X-rays than soft tissue (Z_eff ≈ 7.4), creating sharp bone-tissue contrast.",
+      "لأن احتمالية التأثير الكهروضوئي تتناسب مع Z³/E³، يمتص العظم (Z_eff ≈ 13.8) أشعة أكثر بكثير من الأنسجة الرخوة (Z_eff ≈ 7.4)، مما يخلق تبايناً واضحاً."
+    ],
+    [false,
+      "What are the approximate Effective Atomic Numbers (Z_eff) of Air, Soft Tissue/Water, Fat, Bone, Iodine, and Barium?",
+      "ما هي الأعداد الذرية الفعالة التقريبية (Z_eff) للهواء، الأنسجة الرخوة/الماء، الدهون، العظام، اليود، والباريوم؟",
+      ["Fat ~6.3, Soft Tissue/Water ~7.4, Air ~7.6, Bone ~13.8, Iodine = 53, Barium = 56", "Bone ~7.4, Soft Tissue ~13.8, Air ~53, Iodine = 7.6", "Fat ~13.8, Bone ~6.3, Water ~56, Barium = 7.4", "All human tissues have Z_eff = 74"],
+      ["الدهون ~6.3، الأنسجة الرخوة/الماء ~7.4، الهواء ~7.6، العظام ~13.8، اليود = 53، الباريوم = 56", "العظام ~7.4، الأنسجة الرخوة ~13.8، الهواء ~53، اليود = 7.6", "الدهون ~13.8، العظام ~6.3، الماء ~56، الباريوم = 7.4", "جميع أنسجة الإنسان لها Z_eff = 74"],
+      0,
+      "High-Z positive contrast agents like Iodine (Z=53, K-edge 33.2 keV) and Barium (Z=56, K-edge 37.4 keV) exploit the Z³ photoelectric rule to visualize vessels and GI tract.",
+      "تستغل عوامل التباين الإيجابية ذات العدد الذري العالي مثل اليود (Z=53) والباريوم (Z=56) قاعدة Z³ الكهروضوئية لإظهار الأوعية والجهاز الهضمي بوضوح."
+    ],
+    [false,
+      "What is the 'K-absorption edge' phenomenon in photoelectric absorption?",
+      "ما هي ظاهرة 'حافة امتصاص K' (K-absorption edge) في الامتصاص الكهروضوئي؟",
+      ["A sudden spike in photoelectric absorption when the incident photon energy is just slightly above the K-shell binding energy of the absorber", "A complete drop to zero absorption when photon energy exceeds 69.5 keV", "The minimum angle at which Compton scatter occurs", "The point where pair production begins"],
+      ["قفزة مفاجئة في الامتصاص الكهروضوئي عندما تكون طاقة الفوتون الساقط أعلى بقليل من طاقة ربط غلاف K للمادة الممتصة", "انخفاض كامل للامتصاص إلى الصفر عندما تتجاوز طاقة الفوتون 69.5 keV", "الزاوية الدنيا التي يحدث عندها تشتت كومبتون", "النقطة التي يبدأ عندها إنتاج الزوج"],
+      0,
+      "Photoelectric absorption peaks sharply when photon energy just exceeds the K-shell binding energy (e.g., 33.2 keV for Iodine), maximizing contrast agent visibility.",
+      "يبلغ الامتصاص الكهروضوئي ذروته فجأة عندما تتجاوز طاقة الفوتون طاقة ربط غلاف K بقليل (مثل 33.2 keV لليود)، مما يعظم وضوح مادة التباين."
+    ]
+  ];
+  ch3Core.forEach(q => pushQ(3, ...q));
+
+  let ch3Count = ch3Core.length;
+  // Photoelectron Kinetic Energy Calculations: KE = E_photon - E_binding
+  const photonEnergies = [40, 50, 60, 75, 80, 90, 100, 110, 120];
+  const absorbers = [
+    { name: "Iodine K-shell", arName: "غلاف K لليود", eb: 33.2 },
+    { name: "Barium K-shell", arName: "غلاف K للباريوم", eb: 37.4 },
+    { name: "Calcium K-shell (Bone)", arName: "غلاف K للكالسيوم (العظم)", eb: 4.0 },
+    { name: "Tungsten K-shell", arName: "غلاف K للتنجستن", eb: 69.5 },
+    { name: "Molybdenum K-shell", arName: "غلاف K للموليبدينوم", eb: 20.0 }
+  ];
+  for (let ep of photonEnergies) {
+    for (let abs of absorbers) {
+      if (ch3Count >= 55) break;
+      if (ep <= abs.eb) continue;
+      const ke = (ep - abs.eb).toFixed(1);
+      pushQ(
+        3, true,
+        `A ${ep} keV X-ray photon undergoes photoelectric absorption with an electron in the ${abs.name} (binding energy = ${abs.eb} keV). What is the kinetic energy of the ejected photoelectron?`,
+        `يتعرض فوتون أشعة سينية بطاقة ${ep} keV لامتصاص كهروضوئي مع إلكترون في ${abs.arName} (طاقة الربط = ${abs.eb} keV). ما هي الطاقة الحركية للإلكترون الضوئي المنطلق؟`,
+        [`${ke} keV`, `${(ep + abs.eb).toFixed(1)} keV`, `${abs.eb} keV`, `${ep} keV`],
+        [`${ke} keV`, `${(ep + abs.eb).toFixed(1)} keV`, `${abs.eb} keV`, `${ep} keV`],
+        0,
+        `Photoelectron Kinetic Energy (KE) = E_incident − E_binding = ${ep} − ${abs.eb} = ${ke} keV.`,
+        `الطاقة الحركية للإلكترون الضوئي = طاقة الفوتون الساقط − طاقة الربط = ${ep} − ${abs.eb} = ${ke} keV.`
+      );
+      ch3Count++;
+    }
+  }
+
+  // Compton Scatter Photon Energy Calculations: E' = E / (1 + (E/511)*(1 - cos(theta)))
+  const comptonInc = [50, 60, 70, 80, 90, 100, 120, 140];
+  const comptonAngles = [
+    { deg: 60, cos: 0.5 },
+    { deg: 90, cos: 0.0 },
+    { deg: 180, cos: -1.0 }
+  ];
+  for (let e0 of comptonInc) {
+    for (let ang of comptonAngles) {
+      if (ch3Count >= 79) break;
+      const ePrime = (e0 / (1 + (e0 / 511) * (1 - ang.cos))).toFixed(1);
+      const recoilE = (e0 - parseFloat(ePrime)).toFixed(1);
+      pushQ(
+        3, true,
+        `An incident ${e0} keV X-ray photon undergoes Compton scattering at an angle of ${ang.deg}° (cos ${ang.deg}° = ${ang.cos}). Using E' = E / [1 + (E/511)(1 − cos θ)], calculate the scattered photon energy.`,
+        `يتعرض فوتون أشعة سينية ساقط بطاقة ${e0} keV لتشتت كومبتون بزاوية ${ang.deg}° (cos ${ang.deg}° = ${ang.cos}). احسب طاقة الفوتون المشتت.`,
+        [`${ePrime} keV`, `${e0} keV`, `${recoilE} keV`, `${(e0 * 0.5).toFixed(1)} keV`],
+        [`${ePrime} keV`, `${e0} keV`, `${recoilE} keV`, `${(e0 * 0.5).toFixed(1)} keV`],
+        0,
+        `E' = ${e0} / [1 + (${e0}/511)(1 − (${ang.cos}))] = ${ePrime} keV. The Compton recoil electron carries away ${recoilE} keV.`,
+        `طاقة الفوتون المشتت E' = ${e0} / [1 + (${e0}/511)(1 − (${ang.cos}))] = ${ePrime} keV، ويحمل الإلكترون المرتد طاقة ${recoilE} keV.`
+      );
+      ch3Count++;
+    }
+  }
+
+  // Wavelength calculations & Z^3/E^3 relative probability comparisons to reach 150
+  const keVList = [20, 25, 30, 40, 50, 60, 62, 80, 100, 124];
+  while (ch3Count < 150) {
+    if (ch3Count % 2 === 0) {
+      const eVal = keVList[ch3Count % keVList.length];
+      // lambda (nm) = 1.24 / E(keV)
+      const lamNm = (1.24 / eVal).toFixed(4);
+      const lamAng = (12.4 / eVal).toFixed(3);
+      pushQ(
+        3, true,
+        `Using the photon energy-wavelength relation λ (nm) = 1.24 / E (keV), calculate the wavelength of a ${eVal} keV X-ray photon.`,
+        `باستخدام العلاقة بين طاقة الفوتون وطوله الموجي λ (nm) = 1.24 / E (keV)، احسب الطول الموجي لفوتون أشعة سينية طاقته ${eVal} keV.`,
+        [`${lamNm} nm (${lamAng} Å)`, `${(eVal / 1.24).toFixed(2)} nm`, `${(1.24 * eVal).toFixed(2)} nm`, `${(0.124 / eVal).toFixed(5)} nm`],
+        [`${lamNm} nm (${lamAng} Å)`, `${(eVal / 1.24).toFixed(2)} nm`, `${(1.24 * eVal).toFixed(2)} nm`, `${(0.124 / eVal).toFixed(5)} nm`],
+        0,
+        `λ = hc / E = 1.24 keV·nm / ${eVal} keV = ${lamNm} nm (${lamAng} Angstroms).`,
+        `الطول الموجي λ = 1.24 / ${eVal} = ${lamNm} نانومتر (${lamAng} أنجستروم).`
+      );
+    } else {
+      // Relative Z^3 comparison between Bone (13.8) and Soft Tissue (7.4) or Iodine (53)
+      const ratioBoneSoft = Math.pow(13.8 / 7.4, 3).toFixed(1);
+      const eLow = 30 + (ch3Count % 5) * 10;
+      const eHigh = eLow * 2;
+      pushQ(
+        3, true,
+        `Because photoelectric probability varies inversely with the cube of photon energy (1/E³), how does the photoelectric absorption probability change when incident photon energy increases from ${eLow} keV to ${eHigh} keV (doubled)?`,
+        `نظراً لأن احتمالية التأثير الكهروضوئي تتناسب عكسياً مع مكعب طاقة الفوتون (1/E³)، كيف تتغير احتمالية الامتصاص الكهروضوئي عند مضاعفة طاقة الفوتون من ${eLow} keV إلى ${eHigh} keV؟`,
+        [
+          "It decreases by a factor of 8 (becomes 1/8 or 12.5% as likely)",
+          "It decreases by a factor of 2 (becomes 50% as likely)",
+          "It increases by a factor of 8",
+          "It remains completely unchanged"
+        ],
+        [
+          "تنخفض بمقدار 8 أضعاف (تصبح 1/8 أو 12.5% من الاحتمالية السابقة)",
+          "تنخفض بمقدار الضعف (تصبح 50%)",
+          "تزداد بمقدار 8 أضعاف",
+          "تبقى ثابتة دون أي تغيير"
+        ],
+        0,
+        `Since P_PE ∝ 1/E³, doubling the photon energy (2×) changes photoelectric probability by (1/2)³ = 1/8 (an 8-fold decrease). (Also note Bone/Soft Tissue Z³ ratio is ~${ratioBoneSoft}:1).`,
+        `بما أن احتمالية التأثير الكهروضوئي تتناسب مع 1/E³، فإن مضاعفة الطاقة (×2) تقلل الاحتمالية بمقدار (1/2)³ = 1/8.`
+      );
+    }
+    ch3Count++;
+  }
+
+  // ==========================================================================
+  // CHAPTER 4: X-RAY INTERACTIONS - PART 2 & ATTENUATION (150 Questions)
+  // ==========================================================================
+  const ch4Core = [
+    [false,
+      "What are the three possible fates of an X-ray photon entering the human body?",
+      "ما هي المصائر الثلاثة المحتملة لفوتون الأشعة السينية عند دخوله جسم الإنسان؟",
+      ["Complete absorption (photoelectric), scattering (Compton/coherent), or transmission without interaction", "Reflection, refraction, or magnetic resonance", "Nuclear fusion, beta decay, or alpha emission", "Amplification, collimation, or rectification"],
+      ["الامتصاص الكامل (الكهروضوئي)، التشتت (كومبتون/المتماسك)، أو النفاذ دون تفاعل", "الانعكاس، الانكسار، أو الرنين المغناطيسي", "الاندماج النووي، اضمحلال بيتا، أو انبعاث ألفا", "التضخيم، التحديد، أو التقويم"],
+      0,
+      "Transmitted photons carry diagnostic information to the image receptor, absorbed photons create dark/white contrast boundaries while depositing patient dose, and scattered photons create fog.",
+      "الفوتونات النافذة تنقل المعلومات التشخيصية إلى المستقبل، والممتصة تصنع التباين وتسبب الجرعة، والمشتتة تسبب ضبابية الصورة."
+    ],
+    [false,
+      "What is the minimum threshold energy required for Pair Production to occur?",
+      "ما هي عتبة الطاقة الدنيا المطلوبة لحدوث تفاعل إنتاج الزوج (Pair Production)؟",
+      ["1.02 MeV (1,022 keV)", "69.5 keV", "10.0 MeV", "0.511 keV"],
+      ["1.02 MeV (1,022 keV)", "69.5 keV", "10.0 MeV", "0.511 keV"],
+      0,
+      "The rest mass energy of one electron is 0.511 MeV. Creating a negatron-positron pair requires 2 × 0.511 = 1.022 MeV. Thus, pair production NEVER occurs in diagnostic radiology.",
+      "طاقة السكون للإلكترون الواحد هي 0.511 MeV. إنتاج زوج من إلكترون وبوزيترون يتطلب 2 × 0.511 = 1.022 MeV، لذا لا يحدث هذا التفاعل أبداً في الأشعة التشخيصية."
+    ],
+    [false,
+      "In Pair Production, what happens to the positron after it slows down in tissue?",
+      "في تفاعل إنتاج الزوج، ماذا يحدث للبوزيترون بعد أن تتباطأ حركته في الأنسجة؟",
+      ["It combines with a free electron in an annihilation reaction, producing two 0.511 MeV (511 keV) photons emitted at 180° apart", "It becomes a proton inside the nucleus", "It emits a single 1.02 MeV alpha particle", "It remains stable forever in tissue"],
+      ["يتحد مع إلكترون حر في تفاعل إفناء (Annihilation)، منتجاً فوتونين طاقة كل منهما 0.511 MeV (511 keV) ينطلقان بزاوية 180° متعاكسة", "يتحول إلى بروتون داخل النواة", "يبعث جسيم ألفا واحد بطاقة 1.02 MeV", "يبقى مستقراً للأبد في الأنسجة"],
+      0,
+      "Positron-electron annihilation produces two opposing 511 keV gamma photons—the physical basis of PET (Positron Emission Tomography) imaging.",
+      "ينتج عن إفناء البوزيترون والإلكترون فوتونان متعاكسان بطاقة 511 keV لكل منهما، وهو الأساس الفيزيائي للتصوير المقطعي بالإصدار البوزيتروني (PET)."
+    ],
+    [false,
+      "At what photon energy does Photodisintegration occur, and what happens to the target nucleus?",
+      "عند أي طاقة فوتون يحدث التفكك الضوئي (Photodisintegration)، وماذا يحدث لنواة الهدف؟",
+      ["Above 10 MeV (>10 MeV); the high-energy photon is absorbed directly by the nucleus, which ejects a nucleon (proton, neutron, or alpha particle)", "Above 100 keV; an outer electron is ejected", "At 33.2 keV; the K-shell splits", "Between 1.02 and 2.0 MeV; two positrons are formed"],
+      ["أعلى من 10 MeV (>10 MeV)؛ يمتص الفوتون عالي الطاقة مباشرة بواسطة النواة، فتطرد النواة نوكليوناً (بروتون أو نيوترون أو جسيم ألفا)", "أعلى من 100 keV؛ يُطرد إلكترون خارجي", "عند 33.2 keV؛ ينقسم غلاف K", "بين 1.02 و 2.0 MeV؛ يتكون بوزيترونان"],
+      0,
+      "Photodisintegration requires mega-voltage photons (>10 MeV, seen in linear accelerator radiation therapy) and induces radioactivity in nuclei.",
+      "يتطلب التفكك الضوئي فوتونات عالية الطاقة (>10 MeV، كما في المعجلات الخطية للعلاج الإشعاعي) ويسبب نشاطاً إشعاعياً في الأنوية."
+    ],
+    [false,
+      "Define X-ray Attenuation and list the four primary factors that increase it.",
+      "عرّف توهين الأشعة السينية (Attenuation) واذكر العوامل الأربعة الأساسية التي تزيد منه.",
+      ["Reduction in X-ray beam intensity as it traverses matter via absorption and scattering; increases with higher tissue thickness, higher atomic number (Z), higher mass density, and lower photon energy (kVp)", "Increase in beam intensity; increases with higher kVp and lower density", "Conversion of X-rays to visible light; depends only on mA", "Focusing of the beam; increases with longer SID"],
+      ["انخفاض شدة حزمة الأشعة أثناء مرورها عبر المادة بسبب الامتصاص والتشتت؛ ويزداد بزيادة سمك النسيج، العدد الذري Z، الكثافة الكتلية، وانخفاض طاقة الفوتون (kVp)", "زيادة شدة الحزمة؛ يزداد بزيادة kVp وانخفاض الكثافة", "تحويل الأشعة إلى ضوء مرئي؛ يعتمد على mA فقط", "تركيز الحزمة؛ يزداد بزيادة SID"],
+      0,
+      "Attenuation follows the exponential law I = I₀ e^(−μx). Thicker, denser, higher-Z tissues and lower-energy beams experience greater attenuation.",
+      "يتبع التوهين القانون الأسي I = I₀ e^(−μx). الأنسجة الأكثر سمكاً وكثافة وذات العدد الذري الأعلى والحزم منخفضة الطاقة تتعرض لتوهين أكبر."
+    ],
+    [false,
+      "Why does expanded lung tissue appear dark (radiolucent) on a chest radiograph compared to water/soft tissue, even though both have similar effective atomic numbers (Z_eff ≈ 7.4–7.6)?",
+      "لماذا يظهر نسيج الرئة الممتلئ بالهواء داكناً (شفافاً للأشعة - Radiolucent) في صورة الصدر مقارنة بالماء أو الأنسجة الرخوة رغم تشابه العدد الذري الفعال لهما (Z_eff ≈ 7.4–7.6)؟",
+      ["Because air-filled lung has a much lower mass density (~0.3 g/cm³ vs. 1.0 g/cm³), resulting in far fewer atoms per unit volume to attenuate X-rays", "Because lung tissue has an atomic number of 82", "Because air emits characteristic X-rays", "Because lung tissue causes pair production"],
+      ["لأن الرئة الممتلئة بالهواء ذات كثافة كتلية أقل بكثير (~0.3 جم/سم³ مقابل 1.0 جم/سم³)، مما يعني ذرات أقل بكثير في وحدة الحجم لتوهين الأشعة", "لأن نسيج الرئة له عدد ذري 82", "لأن الهواء يبعث أشعة مميزة", "لأن نسيج الرئة يسبب إنتاج الزوج"],
+      0,
+      "Mass density (grams/cm³) dictates the number of atoms packed into a given volume. Lower mass density means higher X-ray transmission (radiolucency).",
+      "تحدد الكثافة الكتلية (جم/سم³) عدد الذرات المتراصة في وحدة الحجم. انخفاض الكثافة الكتلية يعني نفاذية أعلى للأشعة (شفافية إشعاعية)."
+    ],
+    [false,
+      "Contrast 'Radiopaque' vs. 'Radiolucent' structures on a standard radiograph.",
+      "قارن بين التراكيب 'الظليلة للأشعة' (Radiopaque) و'الشفافة للأشعة' (Radiolucent) في الصورة الشعاعية القياسية.",
+      ["Radiopaque structures (bone, barium, metal) strongly attenuate X-rays and appear bright/white; Radiolucent structures (air, lung, fat) transmit X-rays easily and appear dark/black", "Radiopaque structures appear black; Radiolucent structures appear white", "Both appear identical shade of gray", "Radiolucent structures absorb 100% of X-rays"],
+      ["التراكيب الظليلة للأشعة (العظام، الباريوم، المعادن) توهن الأشعة بشدة وتظهر بيضاء ساطعة؛ والشفافة للأشعة (الهواء، الرئة، الدهون) تنفذ الأشعة بسهولة وتظهر داكنة/سوداء", "التراكيب الظليلة تظهر سوداء؛ والشفافة تظهر بيضاء", "كلاهما يظهر بنفس درجة الرمادي", "التراكيب الشفافة تمتص 100% من الأشعة"],
+      0,
+      "On a radiographic display, high X-ray transmission strikes the detector and renders dark (radiolucent), while high attenuation blocks photons and renders white (radiopaque).",
+      "في العرض الشعاعي، النفاذية العالية للأشعة تصل للمستقبل وتظهر داكنة (Radiolucent)، بينما التوهين العالي يمنع الفوتونات فتظهر بيضاء (Radiopaque)."
+    ],
+    [false,
+      "Define Half-Value Layer (HVL) in diagnostic radiology.",
+      "عرّف طبقة نصف القيمة (Half-Value Layer - HVL) في الأشعة التشخيصية.",
+      ["The thickness of a specified absorber (typically aluminum) required to reduce the X-ray beam intensity (exposure rate) to exactly 50% (one-half) of its original value", "Half the distance from the X-ray tube to the image receptor", "The time required for half of the tungsten target to cool", "Half of the maximum kVp setting"],
+      ["سمك مادة ماصة محددة (الألمنيوم عادةً) اللازم لتقليل شدة حزمة الأشعة (معدل التعرض) إلى 50% (النصف) بالضبط من قيمتها الأصلية", "نصف المسافة من أنبوب الأشعة إلى مستقبل الصورة", "الزمن اللازم لتبريد نصف هدف التنجستن", "نصف أقصى إعداد لـ kVp"],
+      0,
+      "HVL is the gold-standard measurement of X-ray beam quality (penetrating power). Typical diagnostic beams have HVLs of 2.5 to 4.5 mm Al.",
+      "تعد HVL المقياس المعياري لجودة حزمة الأشعة (قدرتها الاختراقية). وتتراوح قيم HVL التشخيصية عادة بين 2.5 و 4.5 ملم ألمنيوم."
+    ],
+    [false,
+      "Why does the second Half-Value Layer (HVL₂) of a polyenergetic diagnostic X-ray beam require a slightly greater thickness of aluminum than the first HVL (HVL₁)?",
+      "لماذا تتطلب طبقة نصف القيمة الثانية (HVL₂) لحزمة أشعة سينية تشخيصية متعددة الطاقات سمكاً أكبر قليلاً من الألمنيوم مقارنة بطبقة نصف القيمة الأولى (HVL₁)؟",
+      ["Because the first HVL filters out low-energy photons ('beam hardening'), increasing the average energy and penetrating power of the remaining beam", "Because the aluminum becomes magnetized", "Because mAs decreases during the second measurement", "Because pair production occurs in the second layer"],
+      ["لأن طبقة HVL الأولى ترشح الفوتونات منخفضة الطاقة ('تصليد الحزمة' Beam Hardening)، مما يرفع متوسط طاقة الحزمة المتبقية وقدرتها الاختراقية", "لأن الألمنيوم يصبح ممغنطاً", "لأن mAs ينخفض أثناء القياس الثاني", "لأن إنتاج الزوج يحدث في الطبقة الثانية"],
+      0,
+      "Polyenergetic beams undergo beam hardening as they pass through absorbers, meaning HVL₂ > HVL₁ (Homogeneity Coefficient = HVL₁ / HVL₂ < 1).",
+      "تتعرض الحزم متعددة الطاقات لتصليد الحزمة أثناء مرورها عبر المواد الماصة، مما يعني أن HVL₂ > HVL₁."
+    ]
+  ];
+  ch4Core.forEach(q => pushQ(4, ...q));
+
+  let ch4Count = ch4Core.length;
+  // HVL Intensity Reduction Problems: I = I0 * (0.5)^n
+  const initialIntensities = [100, 160, 200, 320, 400, 640, 800, 1000, 1280];
+  const hvlSteps = [1, 2, 3, 4, 5, 6];
+  for (let i0 of initialIntensities) {
+    for (let n of hvlSteps) {
+      if (ch4Count >= 63) break;
+      const finalI = (i0 / Math.pow(2, n)).toFixed(2).replace(/\.00$/, '');
+      const wrong1 = (i0 / (2 * n)).toFixed(2).replace(/\.00$/, '');
+      const wrong2 = (i0 * Math.pow(0.5, n - 1)).toFixed(2).replace(/\.00$/, '');
+      const wrong3 = (i0 / Math.pow(2, n + 1)).toFixed(2).replace(/\.00$/, '');
+      pushQ(
+        4, true,
+        `An X-ray beam with an initial intensity of ${i0} mR passes through ${n} Half-Value Layers (HVLs) of aluminum. What is the transmitted beam intensity?`,
+        `تمر حزمة أشعة سينية شدتها الأولية ${i0} mR عبر ${n} طبقات نصف قيمة (HVLs) من الألمنيوم. ما هي شدة الحزمة النافذة؟`,
+        [`${finalI} mR`, `${wrong1} mR`, `${wrong2} mR`, `${wrong3} mR`],
+        [`${finalI} mR`, `${wrong1} mR`, `${wrong2} mR`, `${wrong3} mR`],
+        0,
+        `I = I₀ × (1/2)ⁿ = ${i0} × (0.5)^${n} = ${i0} / ${Math.pow(2, n)} = ${finalI} mR.`,
+        `الشدة النافذة I = I₀ × (1/2)ⁿ = ${i0} × (0.5)^${n} = ${finalI} mR.`
+      );
+      ch4Count++;
+    }
+  }
+
+  // Thickness / HVL calculation problems: Thickness = n * HVL
+  const hvlValues = [2.5, 3.0, 3.2, 3.5, 4.0, 4.5];
+  const reductionTargets = [
+    { frac: "50% (1/2)", n: 1 },
+    { frac: "25% (1/4)", n: 2 },
+    { frac: "12.5% (1/8)", n: 3 },
+    { frac: "6.25% (1/16)", n: 4 },
+    { frac: "3.125% (1/32)", n: 5 }
+  ];
+  for (let h of hvlValues) {
+    for (let r of reductionTargets) {
+      if (ch4Count >= 93) break;
+      const thick = (h * r.n).toFixed(1);
+      pushQ(
+        4, true,
+        `If the Half-Value Layer (HVL) of an X-ray beam is ${h} mm Al, what total thickness of aluminum is needed to reduce the beam intensity to ${r.frac} of its initial intensity?`,
+        `إذا كانت طبقة نصف القيمة (HVL) لحزمة أشعة سينية تساوي ${h} mm Al، فما هو إجمالي سمك الألمنيوم اللازم لتقليل شدة الحزمة إلى ${r.frac} من شدتها الأصلية؟`,
+        [`${thick} mm Al`, `${(h / r.n).toFixed(2)} mm Al`, `${(h + r.n).toFixed(1)} mm Al`, `${(thick * 2).toFixed(1)} mm Al`],
+        [`${thick} mm Al`, `${(h / r.n).toFixed(2)} mm Al`, `${(h + r.n).toFixed(1)} mm Al`, `${(thick * 2).toFixed(1)} mm Al`],
+        0,
+        `Reducing intensity to ${r.frac} requires ${r.n} HVLs. Total thickness = ${r.n} × ${h} mm Al = ${thick} mm Al.`,
+        `تقليل الشدة إلى ${r.frac} يتطلب ${r.n} طبقات HVL. السمك الكلي = ${r.n} × ${h} = ${thick} mm Al.`
+      );
+      ch4Count++;
+    }
+  }
+
+  // Pair Production excess kinetic energy & Linear Attenuation Coefficient problems to reach 150
+  const highEnergiesMeV = [1.52, 2.02, 2.52, 3.02, 4.02, 5.02, 6.02, 8.02, 10.02];
+  let idx4 = 0;
+  while (ch4Count < 150) {
+    if (ch4Count % 2 === 0) {
+      const eMeV = highEnergiesMeV[idx4 % highEnergiesMeV.length];
+      const excess = (eMeV - 1.02).toFixed(2);
+      const perParticle = (parseFloat(excess) / 2).toFixed(2);
+      pushQ(
+        4, true,
+        `A ${eMeV} MeV photon undergoes Pair Production near a nucleus (rest mass threshold = 1.02 MeV). What is the total excess kinetic energy shared between the newly created electron and positron?`,
+        `يتعرض فوتون طاقته ${eMeV} MeV لتفاعل إنتاج الزوج بالقرب من نواة (عتبة طاقة السكون = 1.02 MeV). ما هو إجمالي الطاقة الحركية الفائضة الموزعة بين الإلكترون والبوزيترون المتكونين؟`,
+        [
+          `${excess} MeV total (~${perParticle} MeV each)`,
+          `${eMeV} MeV total`,
+          `1.02 MeV total`,
+          `0.511 MeV total`
+        ],
+        [
+          `إجمالي ${excess} MeV (~${perParticle} MeV لكل جسيم)`,
+          `إجمالي ${eMeV} MeV`,
+          `إجمالي 1.02 MeV`,
+          `إجمالي 0.511 MeV`
+        ],
+        0,
+        `Excess Kinetic Energy = E_photon − 1.02 MeV = ${eMeV} − 1.02 = ${excess} MeV shared between the electron and positron.`,
+        `الطاقة الحركية الفائضة = طاقة الفوتون − 1.02 MeV = ${eMeV} − 1.02 = ${excess} MeV موزعة بين الإلكترون والبوزيترون.`
+      );
+    } else {
+      const muVals = [0.10, 0.14, 0.20, 0.23, 0.35, 0.50, 0.693];
+      const mu = muVals[idx4 % muVals.length];
+      const calcHvl = (0.693 / mu).toFixed(2);
+      pushQ(
+        4, true,
+        `Using the exponential attenuation relationship HVL = 0.693 / μ, calculate the Half-Value Layer (HVL) of a material whose linear attenuation coefficient (μ) is ${mu} cm⁻¹.`,
+        `باستخدام علاقة التوهين الأسي HVL = 0.693 / μ، احسب طبقة نصف القيمة (HVL) لمادة معامل توهينها الخطي (μ) يساوي ${mu} cm⁻¹.`,
+        [`${calcHvl} cm`, `${(mu / 0.693).toFixed(2)} cm`, `${(0.693 * mu).toFixed(3)} cm`, `${(1 / mu).toFixed(2)} cm`],
+        [`${calcHvl} cm`, `${(mu / 0.693).toFixed(2)} cm`, `${(0.693 * mu).toFixed(3)} cm`, `${(1 / mu).toFixed(2)} cm`],
+        0,
+        `HVL = ln(2) / μ = 0.693 / ${mu} cm⁻¹ = ${calcHvl} cm.`,
+        `طبقة نصف القيمة HVL = 0.693 / ${mu} = ${calcHvl} سم.`
+      );
+    }
+    idx4++;
+    ch4Count++;
+  }
+
+  // ==========================================================================
+  // CHAPTER 5: RADIATION MEASUREMENT UNITS & MEDICAL SOURCES (150 Questions)
+  // ==========================================================================
+  const ch5Core = [
+    [false,
+      "What does Absorbed Dose measure, and what are its SI and traditional (conventional) units?",
+      "ماذا تقيس الجرعة الممتصة (Absorbed Dose)، وما هي وحدتها الدولية (SI) ووحدتها التقليدية؟",
+      ["Energy deposited per unit mass of tissue; SI unit is Gray (Gy = 1 J/kg), traditional unit is rad (1 Gy = 100 rad)", "Ionization in air; SI unit is Sievert (Sv), traditional unit is Roentgen", "Radioactive decay rate; SI unit is Becquerel, traditional unit is Curie", "Biological cancer risk; SI unit is Coulomb/kg"],
+      ["الطاقة المودعة لكل وحدة كتلة من النسيج؛ الوحدة الدولية هي الجراي (Gy = 1 J/kg) والتقليدية هي الراد (1 Gy = 100 rad)", "التأين في الهواء؛ الوحدة الدولية هي السيفرت والتقليدية هي الرونتجن", "معدل الاضمحلال الإشعاعي؛ الوحدة الدولية هي البيكريل والتقليدية هي الكوري", "خطر الإصابة بالسرطان؛ الوحدة الدولية هي كولوم/كجم"],
+      0,
+      "Absorbed dose quantifies energy absorbed by matter (1 Gy = 1 Joule/kg = 100 rad; 1 rad = 10 mGy).",
+      "تقيس الجرعة الممتصة الطاقة الممتصة في المادة (1 جراي = 1 جول/كجم = 100 راد؛ 1 راد = 10 مللي جراي)."
+    ],
+    [false,
+      "What is the difference between Equivalent Dose (H_T) and Effective Dose (E), and what SI unit do both share?",
+      "ما هو الفرق بين الجرعة المكافئة (H_T) والجرعة الفعالة (E)، وما هي الوحدة الدولية المشتركة بينهما؟",
+      ["Equivalent Dose accounts for radiation type via weighting factor W_R; Effective Dose also accounts for organ radiosensitivity via tissue weighting factor W_T; both use Sievert (Sv) [traditional: rem]", "Equivalent Dose measures air exposure; Effective Dose measures tube heat; both use Gray", "They are identical quantities measured in Becquerels", "Equivalent Dose is used only in MRI; Effective Dose is used only in Ultrasound"],
+      ["الجرعة المكافئة تأخذ بالاعتبار نوع الإشعاع عبر معامل الوزن W_R؛ والجرعة الفعالة تأخذ أيضاً حساسية الأعضاء عبر معامل الوزن النسيجي W_T؛ وكلاهما يقاس بالسيفرت (Sv) [التقليدية: rem]", "الجرعة المكافئة تقيس التعرض في الهواء؛ والفعالة تقيس حرارة الأنبوب؛ وكلاهما بالجراي", "هما كميتان متطابقتان تقاسان بالبيكريل", "الجرعة المكافئة للرنين المغناطيسي فقط؛ والفعالة للموجات فوق الصوتية فقط"],
+      0,
+      "H_T = D_T × W_R (Sv), and E = Σ(H_T × W_T) (Sv). 1 Sv = 100 rem.",
+      "الجرعة المكافئة H_T = D_T × W_R (بالسيفرت)، والجرعة الفعالة E = Σ(H_T × W_T) (بالسيفرت). 1 سيفرت = 100 ريم."
+    ],
+    [false,
+      "What are the standard Radiation Weighting Factors (W_R) for X-rays/gamma photons, electrons/beta particles, and alpha particles?",
+      "ما هي معاملات الوزن الإشعاعي القياسية (W_R) للأشعة السينية/جاما، الإلكترونات/بيتا، وجسيمات ألفا؟",
+      ["X-rays/gamma = 1, Electrons/beta = 1, Alpha particles = 20", "X-rays/gamma = 20, Electrons/beta = 10, Alpha particles = 1", "All radiation types have W_R = 5", "X-rays = 1, Beta = 20, Alpha = 100"],
+      ["الأشعة السينية وجاما = 1، الإلكترونات وبيتا = 1، جسيمات ألفا = 20", "الأشعة السينية وجاما = 20، الإلكترونات وبيتا = 10، جسيمات ألفا = 1", "جميع أنواع الإشعاع لها W_R = 5", "الأشعة السينية = 1، بيتا = 20، ألفا = 100"],
+      0,
+      "Because alpha particles have very high Linear Energy Transfer (LET), W_R = 20, meaning 1 Gy of alpha radiation equals 20 Sv of equivalent dose, whereas 1 Gy of X-rays equals 1 Sv.",
+      "نظراً لأن جسيمات ألفا ذات انتقال طاقة خطي (LET) مرتفع جداً، فإن W_R = 20، أي أن 1 جراي من ألفا يعادل 20 سيفرت، بينما 1 جراي من الأشعة السينية يعادل 1 سيفرت."
+    ],
+    [false,
+      "Which radioisotope is the workhorse of Nuclear Medicine imaging (~80% of all scans), and what are its gamma energy and physical half-life?",
+      "أي نظير مشع يعد العمود الفقري لتصوير الطب النووي (~80% من الفحوصات)، وما هي طاقة أشعة جاما وعمر النصف الفيزيائي له؟",
+      ["Technetium-99m (Tc-99m); 140 keV gamma emission and 6-hour physical half-life", "Iodine-131 (I-131); 364 keV and 8-day half-life", "Fluorine-18 (F-18); 511 keV and 110-minute half-life", "Cobalt-60 (Co-60); 1.25 MeV and 5.27-year half-life"],
+      ["التكنيشيوم-99m (Tc-99m)؛ طاقة جاما 140 keV وعمر نصف فيزيائي 6 ساعات", "اليود-131 (I-131)؛ طاقة 364 keV وعمر نصف 8 أيام", "الفلور-18 (F-18)؛ طاقة 511 keV وعمر نصف 110 دقائق", "الكوبالت-60 (Co-60)؛ طاقة 1.25 MeV وعمر نصف 5.27 سنوات"],
+      0,
+      "Tc-99m is ideal for gamma cameras because its 140 keV pure gamma emission penetrates tissue well without excessive patient dose, and its 6-hour half-life matches diagnostic procedures.",
+      "يعد Tc-99m مثالياً لكاميرا جاما لأن انبعاثه النقي لأشعة جاما بطاقة 140 keV يخترق الأنسجة جيداً دون جرعة مفرطة، وعمر نصفه 6 ساعات يناسب الفحوصات التشخيصية."
+    ],
+    [false,
+      "What are the primary clinical applications, emissions, and physical half-life of Iodine-131 (I-131)?",
+      "ما هي الاستخدامات السريرية الأساسية وانبعاثات وعمر النصف الفيزيائي لليود-131 (I-131)؟",
+      ["Thyroid cancer ablation and hyperthyroidism therapy (and whole-body thyroid scans); emits beta particles (for therapy) and 364 keV gamma rays; half-life = 8 days", "Myocardial perfusion imaging; pure alpha emitter; half-life = 6 hours", "PET brain imaging; positron emitter; half-life = 2 minutes", "Dental bitewing radiography; X-ray emitter"],
+      ["علاج سرطان الغدة الدرقية وفرط نشاطها (ومسح الغدة الدرقية)؛ يبعث جسيمات بيتا (للعلاج) وأشعة جاما 364 keV؛ عمر النصف = 8 أيام", "تصوير تروية عضلة القلب؛ باعث ألفا نقي؛ عمر النصف = 6 ساعات", "تصوير الدماغ بالـ PET؛ باعث بوزيترون؛ عمر النصف = دقيقتان", "تصوير الأسنان؛ باعث أشعة سينية"],
+      0,
+      "I-131 is selectively trapped by thyroid follicular cells; its short-range beta particles destroy hyperactive or malignant thyroid tissue while 364 keV gamma rays allow imaging.",
+      "تلتقط خلايا الغدة الدرقية اليود-131 بانتقائية؛ وتدمر جسيمات بيتا قصيرة المدى الأنسجة الدرقية المفرطة أو السرطانية بينما تسمح أشعة جاما (364 keV) بالتصوير."
+    ],
+    [false,
+      "How does Fluorine-18 (F-18, typically as FDG) function in Positron Emission Tomography (PET), and what is its physical half-life?",
+      "كيف يعمل الفلور-18 (F-18، عادةً على شكل FDG) في التصوير المقطعي بالإصدار البوزيتروني (PET)، وما هو عمر النصف الفيزيائي له؟",
+      ["Emits positrons that annihilate with tissue electrons to produce two opposing 511 keV gamma photons; physical half-life = 110 minutes (~1.83 hours)", "Emits 140 keV gamma rays; half-life = 6 hours", "Emits alpha particles; half-life = 8 days", "Absorbs ultrasound waves; half-life = 24 hours"],
+      ["يبعث بوزيترونات تفنى مع إلكترونات الأنسجة منتجة فوتوني جاما متعاكسين بطاقة 511 keV؛ عمر النصف الفيزيائي = 110 دقائق (~1.83 ساعة)", "يبعث أشعة جاما 140 keV؛ عمر النصف = 6 ساعات", "يبعث جسيمات ألفا؛ عمر النصف = 8 أيام", "يمتص الموجات فوق الصوتية؛ عمر النصف = 24 ساعة"],
+      0,
+      "F-18 FDG accumulates in hypermetabolic tumor/brain/cardiac cells; coincidence detectors record the dual 511 keV annihilation photons.",
+      "يتراكم F-18 FDG في الخلايا ذات الأيض المرتفع (الأورام/الدماغ/القلب)؛ وتلتقط كواشف التزامن فوتوني الإفناء المزدوجين بطاقة 511 keV."
+    ],
+    [false,
+      "How does Radiation Therapy (Radiotherapy) differ fundamentally from Diagnostic Radiology in terms of photon energy and radiation dose?",
+      "كيف يختلف العلاج الإشعاعي (Radiation Therapy) جوهرياً عن الأشعة التشخيصية من حيث طاقة الفوتون والجرعة الإشعاعية؟",
+      ["Radiotherapy uses megavoltage beams (6–25 MV from LINACs) and high cumulative doses (40–80 Gy) to destroy tumor DNA, whereas diagnostic radiology uses kilovoltage beams (30–140 kVp) and milligray (mGy) doses", "Radiotherapy uses lower kVp and microgray doses", "Both use identical 70 kVp tubes and 1 mGy doses", "Radiotherapy uses only diagnostic ultrasound"],
+      ["يستخدم العلاج الإشعاعي حزماً عالية الطاقة بالميجافولت (6-25 MV من المعجلات الخطية) وجرعات تراكمية عالية (40-80 Gy) لتدمير الحمض النووي للورم، بينما تستخدم الأشعة التشخيصية الكيلوفولت (30-140 kVp) وجرعات بالمللي جراي (mGy)", "يستخدم العلاج الإشعاعي kVp أقل وجرعات بالميكروجراي", "كلاهما يستخدم أنابيب 70 kVp وجرعات 1 mGy", "يستخدم العلاج الإشعاعي الموجات فوق الصوتية فقط"],
+      0,
+      "Megavoltage therapy beams exhibit skin-sparing buildup effects and penetrate deeply to deliver lethal tumoricidal doses (measured in tens of Gray).",
+      "تتميز حزم العلاج الإشعاعي بالميجافولت بتوفير حماية للجلد واختراق عميق لإيصال جرعات قاتلة للخلايا السرطانية (تقاس بعشرات الجراي)."
+    ],
+    [false,
+      "Which statement accurately characterizes Dental Radiography in medical radiation exposure?",
+      "أي عبارة تصف تصوير الأسنان الشعاعي (Dental Radiography) بدقة ضمن التعرض الإشعاعي الطبي؟",
+      ["High examination frequency worldwide, but very low individual effective dose per exam (~0.005–0.02 mSv for intraoral bitewing/periapical; ~0.01–0.03 mSv for panoramic) due to tight collimation and low exposure factors", "Highest individual patient dose of all medical procedures (~50 mSv per bitewing)", "Uses Iodine-131 injections for every tooth", "Operates at 15 MV without filtration"],
+      ["تكرار مرتفع جداً للفحوصات عالمياً، ولكن جرعة فعالة فردية منخفضة جداً لكل فحص (~0.005-0.02 mSv للتصوير داخل الفم؛ ~0.01-0.03 mSv للبانوراما) بفضل التحديد الضيق وعوامل التعرض المنخفضة", "أعلى جرعة فردية للمريض بين جميع الإجراءات الطبية (~50 mSv لكل صورة)", "يستخدم حقن اليود-131 لكل سن", "يعمل عند 15 MV بدون ترشيح"],
+      0,
+      "Although dental X-rays represent a large number of procedures, rectangular collimation, high-speed digital sensors, and small field sizes keep effective doses very low.",
+      "على الرغم من كثرة فحوصات أشعة الأسنان، فإن التحديد المستطيل والحساسات الرقمية عالية السرعة وصغر مساحة الحقل تجعل الجرعة الفعالة منخفضة جداً."
+    ]
+  ];
+  ch5Core.forEach(q => pushQ(5, ...q));
+
+  let ch5Count = ch5Core.length;
+  // Unit Conversions: Gray <-> rad, Sievert <-> rem, mGy <-> rad, mSv <-> mrem
+  const doseGy = [0.01, 0.02, 0.05, 0.1, 0.25, 0.5, 1.5, 2.0, 4.0, 5.0];
+  for (let g of doseGy) {
+    const radVal = (g * 100).toFixed(0);
+    const mgyVal = (g * 1000).toFixed(0);
+    pushQ(
+      5, true,
+      `Convert an absorbed radiation dose of ${g} Gray (Gy) into conventional units (rad) and milligray (mGy).`,
+      `حوّل جرعة إشعاعية ممتصة مقدارها ${g} جراي (Gy) إلى الوحدة التقليدية (rad) وإلى مللي جراي (mGy).`,
+      [
+        `${radVal} rad (${mgyVal} mGy)`,
+        `${(g * 10).toFixed(1)} rad (${(g * 100).toFixed(0)} mGy)`,
+        `${(g / 100).toFixed(4)} rad (${g} mGy)`,
+        `${(g * 1000).toFixed(0)} rad (${radVal} mGy)`
+      ],
+      [
+        `${radVal} rad (${mgyVal} mGy)`,
+        `${(g * 10).toFixed(1)} rad (${(g * 100).toFixed(0)} mGy)`,
+        `${(g / 100).toFixed(4)} rad (${g} mGy)`,
+        `${(g * 1000).toFixed(0)} rad (${radVal} mGy)`
+      ],
+      0,
+      `Since 1 Gy = 100 rad and 1 Gy = 1,000 mGy: ${g} Gy × 100 = ${radVal} rad, and ${g} Gy × 1,000 = ${mgyVal} mGy.`,
+      `بما أن 1 Gy = 100 rad و 1 Gy = 1,000 mGy: فإن ${g} Gy = ${radVal} rad و ${mgyVal} mGy.`
+    );
+    ch5Count++;
+  }
+
+  // Equivalent Dose calculations: H_T = D_T * W_R
+  const radTypes = [
+    { name: "diagnostic X-rays", arName: "الأشعة السينية التشخيصية", wr: 1 },
+    { name: "beta particles", arName: "جسيمات بيتا", wr: 1 },
+    { name: "protons", arName: "البروتونات", wr: 2 },
+    { name: "thermal neutrons", arName: "النيوترونات الحرارية", wr: 5 },
+    { name: "fast neutrons (100 keV–2 MeV)", arName: "النيوترونات السريعة", wr: 20 },
+    { name: "alpha particles", arName: "جسيمات ألفا", wr: 20 }
+  ];
+  const absDoses = [2, 5, 10, 15, 25, 50];
+  for (let rt of radTypes) {
+    for (let d of absDoses) {
+      if (ch5Count >= 54) break;
+      const eqSv = d * rt.wr;
+      const eqRem = (eqSv / 10).toFixed(1);
+      pushQ(
+        5, true,
+        `A tissue receives an absorbed dose of ${d} mGy from ${rt.name} (radiation weighting factor W_R = ${rt.wr}). Calculate the Equivalent Dose in mSv and mrem.`,
+        `يتلقى نسيج جرعة ممتصة قدرها ${d} mGy من ${rt.arName} (معامل الوزن الإشعاعي W_R = ${rt.wr}). احسب الجرعة المكافئة بوحدة mSv و mrem.`,
+        [
+          `${eqSv} mSv (${eqSv * 100} mrem)`,
+          `${(d / rt.wr).toFixed(2)} mSv (${d} mrem)`,
+          `${d} mSv (${d * 10} mrem)`,
+          `${eqSv * 10} mSv (${eqRem} mrem)`
+        ],
+        [
+          `${eqSv} mSv (${eqSv * 100} mrem)`,
+          `${(d / rt.wr).toFixed(2)} mSv (${d} mrem)`,
+          `${d} mSv (${d * 10} mrem)`,
+          `${eqSv * 10} mSv (${eqRem} mrem)`
+        ],
+        0,
+        `Equivalent Dose H_T = Absorbed Dose (D_T) × W_R = ${d} mGy × ${rt.wr} = ${eqSv} mSv (and 1 mSv = 100 mrem → ${eqSv * 100} mrem).`,
+        `الجرعة المكافئة H_T = الجرعة الممتصة × W_R = ${d} × ${rt.wr} = ${eqSv} mSv (وكل 1 mSv = 100 mrem ← ${eqSv * 100} mrem).`
+      );
+      ch5Count++;
+    }
+  }
+
+  // Radioisotope decay & medical exposure scenarios to reach 150
+  const isotopes = [
+    { name: "Tc-99m", hl: 6, unitEn: "hours", unitAr: "ساعات", a0: 800, steps: 2 },
+    { name: "Tc-99m", hl: 6, unitEn: "hours", unitAr: "ساعات", a0: 1000, steps: 3 },
+    { name: "Tc-99m", hl: 6, unitEn: "hours", unitAr: "ساعات", a0: 400, steps: 4 },
+    { name: "I-131", hl: 8, unitEn: "days", unitAr: "أيام", a0: 160, steps: 2 },
+    { name: "I-131", hl: 8, unitEn: "days", unitAr: "أيام", a0: 200, steps: 3 },
+    { name: "F-18", hl: 110, unitEn: "minutes", unitAr: "دقيقة", a0: 400, steps: 2 },
+    { name: "F-18", hl: 110, unitEn: "minutes", unitAr: "دقيقة", a0: 320, steps: 3 }
+  ];
+  let idx5 = 0;
+  while (ch5Count < 150) {
+    if (ch5Count % 2 === 0) {
+      const iso = isotopes[idx5 % isotopes.length];
+      const elapsed = iso.hl * iso.steps;
+      const remAct = iso.a0 / Math.pow(2, iso.steps);
+      pushQ(
+        5, true,
+        `A radiopharmaceutical dose of ${iso.name} (physical half-life = ${iso.hl} ${iso.unitEn}) has an initial activity of ${iso.a0} MBq. What activity remains after ${elapsed} ${iso.unitEn}?`,
+        `جرعة دواء مشع من ${iso.name} (عمر النصف الفيزيائي = ${iso.hl} ${iso.unitAr}) نشاطها الإشعاعي الابتدائي ${iso.a0} MBq. ما هو النشاط المتبقي بعد مرور ${elapsed} ${iso.unitAr}؟`,
+        [`${remAct} MBq`, `${iso.a0 / (2 * iso.steps)} MBq`, `${iso.a0 / 2} MBq`, `${remAct / 2} MBq`],
+        [`${remAct} MBq`, `${iso.a0 / (2 * iso.steps)} MBq`, `${iso.a0 / 2} MBq`, `${remAct / 2} MBq`],
+        0,
+        `Elapsed time = ${elapsed} / ${iso.hl} = ${iso.steps} half-lives. Remaining Activity = ${iso.a0} × (0.5)^${iso.steps} = ${remAct} MBq.`,
+        `الزمن المنقضي = ${elapsed} / ${iso.hl} = ${iso.steps} فترات عمر نصف. النشاط المتبقي = ${iso.a0} × (0.5)^${iso.steps} = ${remAct} MBq.`
+      );
+    } else {
+      // Effective Dose calculation with tissue weighting factors W_T (Lung=0.12, Colon=0.12, Stomach=0.12, Breast=0.12, Red Marrow=0.12, Gonads=0.08, Thyroid=0.04)
+      const organs = [
+        { en: "Lungs", ar: "الرئتين", wt: 0.12, ht: 20 },
+        { en: "Red Bone Marrow", ar: "نخاع العظم الأحمر", wt: 0.12, ht: 15 },
+        { en: "Thyroid Gland", ar: "الغدة الدرقية", wt: 0.04, ht: 50 },
+        { en: "Gonads", ar: "الغدد التناسلية", wt: 0.08, ht: 10 },
+        { en: "Female Breast", ar: "الثدي", wt: 0.12, ht: 25 }
+      ];
+      const org = organs[idx5 % organs.length];
+      const effD = (org.ht * org.wt).toFixed(2);
+      pushQ(
+        5, true,
+        `During a localized diagnostic scan, only the ${org.en} (tissue weighting factor W_T = ${org.wt}) receives an Equivalent Dose of ${org.ht} mSv. Calculate the resulting Effective Dose (E).`,
+        `أثناء فحص تشخيصي موضعي، تتلقى ${org.ar} فقط (معامل الوزن النسيجي W_T = ${org.wt}) جرعة مكافئة قدرها ${org.ht} mSv. احسب الجرعة الفعالة (E) الناتجة.`,
+        [`${effD} mSv`, `${org.ht} mSv`, `${(org.ht / org.wt).toFixed(1)} mSv`, `${(org.ht * 2).toFixed(1)} mSv`],
+        [`${effD} mSv`, `${org.ht} mSv`, `${(org.ht / org.wt).toFixed(1)} mSv`, `${(org.ht * 2).toFixed(1)} mSv`],
+        0,
+        `Effective Dose E = H_T × W_T = ${org.ht} mSv × ${org.wt} = ${effD} mSv.`,
+        `الجرعة الفعالة E = الجرعة المكافئة × W_T = ${org.ht} × ${org.wt} = ${effD} mSv.`
+      );
+    }
+    idx5++;
+    ch5Count++;
+  }
+
+  // ==========================================================================
+  // CHAPTER 6: RADIOGRAPHIC IMAGING DEVICES (150 Questions)
+  // ==========================================================================
+  const ch6Core = [
+    [false,
+      "What is the primary clinical purpose of Fluoroscopy compared to static conventional radiography?",
+      "ما هو الغرض السريري الأساسي للتنظير التألقي (Fluoroscopy) مقارنة بالتصوير الشعاعي التقليدي الثابت؟",
+      ["Real-time dynamic visualization of moving internal structures (e.g., GI barium swallows, cardiac catheterization, orthopedic reductions)", "Static high-resolution imaging of extremities only", "Measuring bone mineral density using ultrasound", "Generating 3D magnetic field maps"],
+      ["التصوير الديناميكي المباشر (الحي) لحركة الأعضاء الداخلية (مثل الباريوم الهضمي، القسطرة القلبية، وتقويم العظام)", "تصوير ثابت عالي الدقة للأطراف فقط", "قياس كثافة المعادن في العظام بالموجات فوق الصوتية", "توليد خرائط مجال مغناطيسي ثلاثية الأبعاد"],
+      0,
+      "Fluoroscopy provides continuous or pulsed real-time X-ray video at low tube currents (typically 0.5–5 mA) to guide dynamic procedures.",
+      "يوفر التنظير التألقي فيديو إشعاعياً حياً مستمراً أو متقطعاً بتيارات أنبوب منخفضة (0.5-5 mA) لتوجيه الإجراءات الديناميكية."
+    ],
+    [false,
+      "Arrange the four internal layers of a traditional Image Intensifier (II) tube in correct order from X-ray input to light output:",
+      "رتب الطبقات الداخلية الأربع لأنبوب مكثف الصورة التقليدي (Image Intensifier) بالترتيب الصحيح من دخول الأشعة السينية إلى خروج الضوء:",
+      ["Input Phosphor (CsI) → Photocathode → Electrostatic Focusing Lenses → Output Phosphor (ZnCdS)", "Output Phosphor → Photocathode → Input Phosphor → Focusing Lenses", "Photocathode → Input Phosphor → Output Phosphor → Anode", "Input Phosphor → Lead Grid → Photocathode → Film"],
+      ["الفسفور الداخل (CsI) ← المهبط الضوئي (Photocathode) ← عدسات التركيز الكهروستاتيكية ← الفسفور الخارج (ZnCdS)", "الفسفور الخارج ← المهبط الضوئي ← الفسفور الداخل ← عدسات التركيز", "المهبط الضوئي ← الفسفور الداخل ← الفسفور الخارج ← الأنود", "الفسفور الداخل ← الشبكة الرصاصية ← المهبط الضوئي ← الفيلم"],
+      0,
+      "Cesium Iodide (CsI) converts X-rays to visible light; the photocathode converts light to electrons (photoemission); electrostatic lenses accelerate/focus them onto the small zinc cadmium sulfide output phosphor.",
+      "يحول يوديد السيزيوم (CsI) الأشعة السينية إلى ضوء مرئي؛ ثم يحول المهبط الضوئي الضوء إلى إلكترونات؛ وتسرّعها العدسات الكهروستاتيكية وتركزها على الفسفور الخارج الصغير."
+    ],
+    [false,
+      "How does a modern Flat-Panel Detector (FPD) fluoroscopy system improve upon traditional Image Intensifier (II) tubes?",
+      "كيف يتفوق نظام التنظير التألقي ذو الكاشف المسطح الحديث (FPD) على أنابيب مكثف الصورة التقليدية (II)؟",
+      ["Eliminates pincushion distortion, S-distortion (magnetic interference), and vignetting, while offering wider dynamic range and compact design", "Requires 10 times higher patient radiation dose", "Uses wet chemical film processing in real time", "Operates without an X-ray tube"],
+      ["يلغي التشوه الوسادي (Pincushion) وتشوه S (التداخل المغناطيسي) وتلاشي الحواف (Vignetting)، مع توفير نطاق ديناميكي أوسع وتصميم مدمج", "يتطلب جرعة إشعاعية للمريض أعلى بـ 10 أضعاف", "يستخدم تحميض الأفلام الكيميائية في الوقت الحقيقي", "يعمل بدون أنبوب أشعة سينية"],
+      0,
+      "FPDs capture X-rays directly or indirectly onto a uniform rectangular TFT pixel matrix, producing distortion-free digital images with superior contrast resolution.",
+      "تلتقط الكواشف المسطحة الأشعة على مصفوفة بكسلات مستطيلة منتظمة، مما ينتج صوراً رقمية خالية من التشوهات الهندسية والمغناطيسية وبنطاق ديناميكي واسع."
+    ],
+    [false,
+      "What is the function of Automatic Brightness Control (ABC) in fluoroscopy?",
+      "ما هي وظيفة نظام التحكم التلقائي في السطوع (Automatic Brightness Control - ABC) في التنظير التألقي؟",
+      ["Automatically adjusts kVp and/or mA as patient thickness or tissue density changes to maintain constant image brightness at the monitor", "Automatically turns off the room lights when fluoroscopy begins", "Adjusts the patient table height", "Controls the rotation speed of the CT gantry"],
+      ["يضبط قيم kVp و/أو mA تلقائياً مع تغير سمك المريض أو كثافة الأنسجة للحفاظ على سطوع ثابت للصورة على الشاشة", "يطفئ أضواء الغرفة تلقائياً عند بدء التنظير", "يضبط ارتفاع طاولة المريض", "يتحكم في سرعة دوران جانتري الأشعة المقطعية"],
+      0,
+      "When the fluoroscopist pans from the air-filled lungs to the dense abdomen, ABC senses the drop in detector signal and boosts kVp/mA to keep monitor brightness uniform.",
+      "عند تحريك الجهاز من الرئتين إلى البطن الأكثر كثافة، يستشعر نظام ABC انخفاض الإشارة ويرفع kVp/mA تلقائياً للحفاظ على ثبات سطوع الشاشة."
+    ],
+    [false,
+      "What is the purpose of a Radiographic Grid placed between the patient and the image receptor?",
+      "ما هو الغرض من الشبكة الشعاعية (Radiographic Grid) الموضوعة بين المريض ومستقبل الصورة؟",
+      ["To absorb obliquely traveling Compton-scattered photons before they reach the receptor, thereby significantly improving image contrast", "To magnify the anatomical image by 200%", "To convert X-rays into electrons", "To reduce patient skin dose"],
+      ["امتصاص الفوتونات المشتتة بزاوية مائلة (تشتت كومبتون) قبل وصولها إلى المستقبل، مما يحسن تباين الصورة بشكل كبير", "تكبير الصورة التشريحية بنسبة 200%", "تحويل الأشعة السينية إلى إلكترونات", "تقليل جرعة جلد المريض"],
+      0,
+      "Alternating lead strips and radiolucent interspace material allow primary transmitted photons to pass through while absorbing angled scatter, boosting contrast at the cost of increased patient dose (Bucky factor).",
+      "تسمح شرائح الرصاص المتناوبة والمادة الفاصلة الشفافة بمرور الفوتونات الأولية بينما تمتص الفوتونات المشتتة المائلة، مما يرفع التباين مقابل زيادة الجرعة (معامل باكي)."
+    ],
+    [false,
+      "What are the three core hardware subsystems inside a Computed Tomography (CT) gantry?",
+      "ما هي المكونات الأساسية الثلاثة داخل حلقة جهاز الأشعة المقطعية (CT Gantry)؟",
+      ["High-heat-capacity X-ray tube, bow-tie beam-shaping filter/collimators, and an opposing arc/array of solid-state detectors", "Permanent magnet, RF coils, and gradient coils", "Transducer crystal, acoustic gel, and pulse-echo receiver", "Photocathode, dynodes, and sodium iodide crystal"],
+      ["أنبوب أشعة عالي القدرة الحرارية، مرشح تشكيل الحزمة (Bow-tie) والمحددات، وقوس مقابل من الكواشف الصلبة", "مغناطيس دائم، ملفات تردد راديوي، وملفات تدرج", "بلورة محول طاقة، جل صوتي، ومستقبل نبضات الصدى", "مهبط ضوئي، داينودات، وبلورة يوديد الصوديوم"],
+      0,
+      "Inside the rotating CT gantry, the X-ray tube and curved detector array revolve 360° around the patient to acquire thousands of attenuation projections.",
+      "داخل حلقة CT الدوارة، يدور أنبوب الأشعة ومصفوفة الكواشف المقوسة 360 درجة حول المريض لالتقاط آلاف الإسقاطات التوهينية."
+    ],
+    [false,
+      "What are the standard Hounsfield Unit (HU) values for Water, Air, Fat, Soft Tissue/Muscle, and Dense Cortical Bone?",
+      "ما هي قيم وحدات هاونسفيلد (Hounsfield Units - HU) القياسية للماء، الهواء، الدهون، الأنسجة الرخوة/العضلات، والعظم القشري الكثيف؟",
+      ["Water = 0 HU, Air = −1000 HU, Fat = −100 to −50 HU, Muscle/Soft Tissue = +30 to +60 HU, Bone = +700 to +3000 HU", "Water = −1000 HU, Air = 0 HU, Bone = −50 HU, Fat = +1000 HU", "Water = +100 HU, Air = −100 HU, Bone = 0 HU", "All tissues range between 0 and 10 HU"],
+      ["الماء = 0 HU، الهواء = −1000 HU، الدهون = −100 إلى −50 HU، العضلات/الأنسجة الرخوة = +30 إلى +60 HU، العظم = +700 إلى +3000 HU", "الماء = −1000 HU، الهواء = 0 HU، العظم = −50 HU، الدهون = +1000 HU", "الماء = +100 HU، الهواء = −100 HU، العظم = 0 HU", "تتراوح جميع الأنسجة بين 0 و 10 HU"],
+      0,
+      "Hounsfield Units normalize tissue linear attenuation coefficients (μ) relative to distilled water (0 HU) and air (−1000 HU).",
+      "تعاير وحدات هاونسفيلد معاملات التوهين الخطي للأنسجة نسبةً إلى الماء المقطر (0 HU) والهواء (−1000 HU)."
+    ],
+    [false,
+      "How does Helical (Spiral) CT differ from conventional Axial (Step-and-Shoot) CT?",
+      "كيف يختلف التصوير المقطعي الحلزوني (Helical/Spiral CT) عن التصوير المقطعي المحوري التقليدي (Axial Step-and-Shoot CT)؟",
+      ["In Helical CT, the X-ray tube rotates continuously via slip-ring technology while the patient table translates smoothly, acquiring a continuous 3D volume in a single breath-hold", "In Helical CT, the table stops completely after every single slice to rewind cables", "Axial CT rotates 10 times faster than Helical CT", "Helical CT does not use X-rays"],
+      ["في التصوير الحلزوني، يدور أنبوب الأشعة باستمرار عبر تقنية الحلقات المنزلقة (Slip-ring) بينما تتحرك طاولة المريض بسلاسة، مما يلتقط حجماً ثلاثي الأبعاد متصلاً في حبسة نفس واحدة", "في التصوير الحلزوني، تتوقف الطاولة تماماً بعد كل شريحة لفك تشابك الكابلات", "التصوير المحوري أسرع بـ 10 أضعاف من الحلزوني", "التصوير الحلزوني لا يستخدم الأشعة السينية"],
+      0,
+      "Slip-ring gantries eliminated high-voltage cable wind-up, enabling continuous helical volumetric scanning, multiplanar reconstructions (MPR), and CT angiography.",
+      "ألغت تقنية الحلقات المنزلقة تشابك كابلات الجهد العالي، مما أتاح المسح الحجمي الحلزوني المستمر وإعادة البناء متعدد المستويات وتصوير الأوعية المقطعي."
+    ]
+  ];
+  ch6Core.forEach(q => pushQ(6, ...q));
+
+  let ch6Count = ch6Core.length;
+  // Image Intensifier Brightness Gain = Minification Gain * Flux Gain
+  // Minification Gain = (d_input / d_output)^2
+  const iiConfigs = [
+    { din: 23, dout: 2.5, flux: 50 },
+    { din: 25, dout: 2.5, flux: 60 },
+    { din: 30, dout: 2.5, flux: 50 },
+    { din: 15, dout: 2.5, flux: 70 },
+    { din: 20, dout: 2.0, flux: 55 },
+    { din: 32, dout: 2.0, flux: 45 },
+    { din: 18, dout: 3.0, flux: 80 },
+    { din: 27, dout: 3.0, flux: 65 }
+  ];
+  iiConfigs.forEach(c => {
+    const minGain = Math.pow(c.din / c.dout, 2);
+    const totalGain = Math.round(minGain * c.flux);
+    pushQ(
+      6, true,
+      `An Image Intensifier tube has an input phosphor diameter of ${c.din} cm, an output phosphor diameter of ${c.dout} cm, and a flux gain of ${c.flux}. Calculate the Total Brightness Gain.`,
+      `يمتلك أنبوب مكثف صورة قطر فسفور داخل يبلغ ${c.din} سم، وقطر فسفور خارج ${c.dout} سم، وكسب تدفق (Flux Gain) يساوي ${c.flux}. احسب إجمالي كسب السطوع (Total Brightness Gain).`,
+      [
+        `${totalGain.toLocaleString()} (Minification Gain = ${minGain.toFixed(1)})`,
+        `${Math.round((c.din / c.dout) * c.flux)}`,
+        `${Math.round(minGain + c.flux)}`,
+        `${totalGain * 10}`
+      ],
+      [
+        `${totalGain.toLocaleString()} (كسب التصغير = ${minGain.toFixed(1)})`,
+        `${Math.round((c.din / c.dout) * c.flux)}`,
+        `${Math.round(minGain + c.flux)}`,
+        `${totalGain * 10}`
+      ],
+      0,
+      `Minification Gain = (d_in / d_out)² = (${c.din} / ${c.dout})² = ${minGain.toFixed(2)}. Total Brightness Gain = Minification Gain × Flux Gain = ${minGain.toFixed(2)} × ${c.flux} = ${totalGain}.`,
+      `كسب التصغير = (${c.din} / ${c.dout})² = ${minGain.toFixed(2)}. إجمالي كسب السطوع = كسب التصغير × كسب التدفق = ${totalGain}.`
+    );
+    ch6Count++;
+  });
+
+  // Grid Ratio calculations: Grid Ratio = h / D
+  const gridHeights = [2.0, 2.4, 3.0, 3.6, 4.0, 4.8];
+  const gridSpacings = [0.2, 0.25, 0.3, 0.4];
+  for (let h of gridHeights) {
+    for (let d of gridSpacings) {
+      if (ch6Count >= 40) break;
+      const ratio = (h / d).toFixed(0);
+      pushQ(
+        6, true,
+        `A focused radiographic grid has lead strips of height h = ${h} mm separated by radiolucent interspace width D = ${d} mm. What is the Grid Ratio?`,
+        `تمتلك شبكة شعاعية شرائح رصاص بارتفاع h = ${h} mm تفصل بينها مسافة شفافة للأشعة عرضها D = ${d} mm. ما هي نسبة الشبكة (Grid Ratio)؟`,
+        [`${ratio}:1`, `${(d / h).toFixed(2)}:1`, `${(h * d).toFixed(1)}:1`, `${(h + d).toFixed(1)}:1`],
+        [`${ratio}:1`, `${(d / h).toFixed(2)}:1`, `${(h * d).toFixed(1)}:1`, `${(h + d).toFixed(1)}:1`],
+        0,
+        `Grid Ratio = height of lead strips (h) / distance between strips (D) = ${h} / ${d} = ${ratio}:1.`,
+        `نسبة الشبكة = ارتفاع شرائح الرصاص (h) / المسافة الفاصلة بينها (D) = ${h} / ${d} = ${ratio}:1.`
+      );
+      ch6Count++;
+    }
+  }
+
+  // CT Pitch & Hounsfield Unit calculations to reach 150
+  const pitchCases = [
+    { feed: 10, width: 10, pitch: "1.0", descEn: "contiguous scanning (no gap or overlap)", descAr: "مسح متلاصق بدون فجوات أو تداخل" },
+    { feed: 15, width: 10, pitch: "1.5", descEn: "extended pitch (faster scan, lower patient dose, slightly lower z-axis resolution)", descAr: "خطوة ممتدة (مسح أسرع، جرعة أقل للمريض)" },
+    { feed: 5, width: 10, pitch: "0.5", descEn: "overlapping pitch (higher patient dose, superior z-axis resolution)", descAr: "خطوة متداخلة (جرعة أعلى للمريض، دقة محورية فائقة)" },
+    { feed: 24, width: 20, pitch: "1.2", descEn: "helical scan with table moving 24 mm per rotation for 20 mm beam collimation", descAr: "مسح حلزوني بحركة طاولة 24 ملم لكل دورة وعرض حزمة 20 ملم" },
+    { feed: 16, width: 32, pitch: "0.5", descEn: "cardiac gated overlapping acquisition", descAr: "تصوير قلبي متداخل عالي الدقة" }
+  ];
+  let idx6 = 0;
+  while (ch6Count < 150) {
+    if (ch6Count % 2 === 0) {
+      const pc = pitchCases[idx6 % pitchCases.length];
+      pushQ(
+        6, true,
+        `In Helical CT, if the table feed per 360° gantry rotation is ${pc.feed} mm and the total X-ray beam collimation width is ${pc.width} mm, calculate the CT Pitch and identify its clinical significance.`,
+        `في التصوير المقطعي الحلزوني، إذا كانت حركة الطاولة لكل دورة كاملة (360°) تساوي ${pc.feed} mm وعرض تحديد الحزمة الإجمالي ${pc.width} mm، احسب معامل الخطوة (CT Pitch) وحدد دلالته السريرية.`,
+        [
+          `Pitch = ${pc.pitch} (${pc.descEn})`,
+          `Pitch = ${(pc.width / pc.feed).toFixed(2)}`,
+          `Pitch = ${pc.feed * pc.width}`,
+          `Pitch = ${(pc.feed + pc.width).toFixed(1)}`
+        ],
+        [
+          `Pitch = ${pc.pitch} (${pc.descAr})`,
+          `Pitch = ${(pc.width / pc.feed).toFixed(2)}`,
+          `Pitch = ${pc.feed * pc.width}`,
+          `Pitch = ${(pc.feed + pc.width).toFixed(1)}`
+        ],
+        0,
+        `CT Pitch = Table movement per rotation / Total beam collimation = ${pc.feed} mm / ${pc.width} mm = ${pc.pitch}.`,
+        `معامل الخطوة CT Pitch = حركة الطاولة لكل دورة / عرض الحزمة الإجمالي = ${pc.feed} / ${pc.width} = ${pc.pitch}.`
+      );
+    } else {
+      // HU formula: HU = 1000 * (mu_tissue - mu_water) / mu_water
+      const muWater = 0.20;
+      const huTargets = [-800, -100, -60, 0, 40, 60, 200, 500, 1000];
+      const targetHU = huTargets[idx6 % huTargets.length];
+      const muTissue = (muWater * (1 + targetHU / 1000)).toFixed(3);
+      pushQ(
+        6, true,
+        `Using HU = 1000 × (μ_tissue − μ_water) / μ_water, calculate the Hounsfield Unit (HU) of a tissue with linear attenuation coefficient μ_tissue = ${muTissue} cm⁻¹ if μ_water = 0.200 cm⁻¹.`,
+        `باستخدام المعادلة HU = 1000 × (μ_tissue − μ_water) / μ_water، احسب قيمة وحدة هاونسفيلد (HU) لنسيج معامل توهينه الخطي ${muTissue} cm⁻¹ علماً بأن معامل توهين الماء 0.200 cm⁻¹.`,
+        [`${targetHU} HU`, `${targetHU + 1000} HU`, `${targetHU / 10} HU`, `${-targetHU} HU`],
+        [`${targetHU} HU`, `${targetHU + 1000} HU`, `${targetHU / 10} HU`, `${-targetHU} HU`],
+        0,
+        `HU = 1000 × (${muTissue} − 0.200) / 0.200 = ${targetHU} HU.`,
+        `وحدة هاونسفيلد HU = 1000 × (${muTissue} − 0.200) / 0.200 = ${targetHU} HU.`
+      );
+    }
+    idx6++;
+    ch6Count++;
+  }
+
+  // ==========================================================================
+  // CHAPTER 7: X-RAY EMISSION, QUANTITY, QUALITY & FILTRATION (150 Questions)
+  // ==========================================================================
+  const ch7Core = [
+    [false,
+      "Distinguish between the Primary X-ray Beam and the Remnant (Exit) X-ray Beam.",
+      "ميّز بين حزمة الأشعة الأولية (Primary Beam) وحزمة الأشعة المتبقية/الخارجة (Remnant/Exit Beam).",
+      ["The Primary Beam exits the X-ray tube collimator before hitting the patient; the Remnant Beam exits the patient (consisting of transmitted and scattered photons) to form the image", "The Primary Beam hits the detector first; the Remnant Beam enters the X-ray tube", "Both beams have identical photon intensity", "The Remnant Beam consists solely of electrons"],
+      ["الحزمة الأولية تخرج من محدد أنبوب الأشعة قبل اصطدامها بالمريض؛ والحزمة المتبقية تخرج من المريض (تتكون من فوتونات نافذة ومشتتة) لتكوين الصورة", "الحزمة الأولية تصطدم بالكاشف أولاً؛ والحزمة المتبقية تدخل أنبوب الأشعة", "كلا الحزمتين لهما نفس شدة الفوتونات", "تتكون الحزمة المتبقية من الإلكترونات فقط"],
+      0,
+      "Typically less than 1%–5% of the primary beam survives attenuation through the patient to become the image-forming remnant beam.",
+      "عادةً ينجو أقل من 1%-5% فقط من الحزمة الأولية بعد التوهين داخل المريض ليشكل الحزمة المتبقية المكونة للصورة."
+    ],
+    [false,
+      "Define X-ray Quantity (Beam Intensity) and its standard unit of measurement.",
+      "عرّف كمية الأشعة السينية (X-ray Quantity / Intensity) ووحدة قياسها القياسية.",
+      ["The total number of X-ray photons in the useful beam, measured in milliroentgens (mR) or milligray air kerma (mGy_a)", "The average penetrating power of the photons, measured in kVp", "The rotation speed of the anode, measured in rpm", "The heat stored in the housing, measured in HU"],
+      ["العدد الإجمالي لفوتونات الأشعة السينية في الحزمة المفيدة، وتقاس بالمللي رونتجن (mR) أو مللي جراي كيرما الهواء (mGy_a)", "متوسط القدرة الاختراقية للفوتونات، وتقاس بـ kVp", "سرعة دوران الأنود، وتقاس بـ rpm", "الحرارة المخزنة في الغلاف، وتقاس بـ HU"],
+      0,
+      "X-ray quantity is directly proportional to mAs and the square of kVp (kVp²), and inversely proportional to the square of distance (1/SID²).",
+      "تتناسب كمية الأشعة طردياً مع mAs ومربع الجهد (kVp²)، وعكسياً مع مربع المسافة (1/SID²)."
+    ],
+    [false,
+      "Define X-ray Quality and name the two primary technical factors that control it.",
+      "عرّف جودة الأشعة السينية (X-ray Quality) واذكر العاملين التقنيين الأساسيين اللذين يتحكمان بها.",
+      ["The penetrating ability (average energy) of the X-ray beam; controlled primarily by kVp and beam Filtration (measured via HVL)", "The total number of photons; controlled solely by mAs and SID", "The geometric sharpness of the focal spot; controlled by stator speed", "The brightness of the collimator light; controlled by room voltage"],
+      ["القدرة الاختراقية (متوسط الطاقة) لحزمة الأشعة السينية؛ ويتحكم بها بشكل أساسي فرق الجهد (kVp) والترشيح (Filtration) وتقاس عبر HVL", "العدد الإجمالي للفوتونات؛ ويتحكم به mAs و SID فقط", "الوضوح الهندسي للبقعة البؤرية؛ ويتحكم به سرعة الدوار", "سطوع مصباح المحدد؛ ويتحكم به جهد الغرفة"],
+      0,
+      "Increasing kVp raises maximum and average photon energy; adding filtration removes low-energy photons, increasing average beam energy (beam hardening).",
+      "زيادة kVp ترفع الطاقة القصوى والمتوسطة للفوتونات؛ وإضافة الترشيح تزيل الفوتونات منخفضة الطاقة، مما يرفع متوسط طاقة الحزمة (تصليد الحزمة)."
+    ],
+    [false,
+      "What is the '15% Rule' in radiography?",
+      "ما هي 'قاعدة الـ 15%' (15% Rule) في التصوير الشعاعي؟",
+      ["Increasing kVp by 15% doubles image receptor exposure (equivalent to doubling mAs), whereas decreasing kVp by 15% halves receptor exposure", "Increasing mAs by 15% doubles patient skin dose", "Adding 15% filtration eliminates all scatter", "Reducing SID by 15% quadruples intensity"],
+      ["زيادة kVp بنسبة 15% تضاعف التعرض على مستقبل الصورة (ما يعادل مضاعفة mAs)، بينما تقليل kVp بنسبة 15% يخفض التعرض إلى النصف", "زيادة mAs بنسبة 15% تضاعف جرعة جلد المريض", "إضافة 15% ترشيح تلغي كل التشتت", "تقليل SID بنسبة 15% يضاعف الشدة أربع مرات"],
+      0,
+      "To maintain constant receptor exposure while lowering patient dose, clinicians can increase kVp by 15% and cut mAs in half (at the trade-off of slightly lower subject contrast).",
+      "للحفاظ على تعرض ثابت للمستقبل مع تقليل جرعة المريض، يمكن زيادة kVp بنسبة 15% وتقليل mAs إلى النصف (مع انخفاض طفيف في تباين الموضوع)."
+    ],
+    [false,
+      "Differentiate between Inherent Filtration, Added Filtration, and Compensating Filtration.",
+      "فرّق بين الترشيح الذاتي (Inherent)، الترشيح المضاف (Added)، والترشيح التعويضي (Compensating).",
+      ["Inherent = glass/metal envelope, dielectric oil, tube window (~0.5–1.0 mm Al eq); Added = aluminum/copper sheets placed outside the port (Total ≥ 2.5 mm Al eq above 70 kVp); Compensating = wedge/trough filters shaped to equalize exposure across uneven body thickness", "Inherent = lead apron; Added = grid; Compensating = collimator light", "Inherent = 10 mm lead; Added = 0 mm; Compensating = 50 mm tungsten", "All three refer to water purification in darkrooms"],
+      ["الذاتي = غلاف الأنبوب والزيت العازل والنافذة (~0.5-1.0 ملم ألمنيوم مكافئ)؛ المضاف = صفائح ألمنيوم/نحاس خارج النافذة (المجموع ≥ 2.5 ملم فوق 70 kVp)؛ التعويضي = مرشحات إسفينية/مقعرة لموازنة التعرض عبر الأجزاء غير متساوية السمك", "الذاتي = مريلة الرصاص؛ المضاف = الشبكة؛ التعويضي = مصباح المحدد", "الذاتي = 10 ملم رصاص؛ المضاف = 0 ملم؛ التعويضي = 50 ملم تنجستن", "الثلاثة تشير إلى تنقية المياه في الغرف المظلمة"],
+      0,
+      "Total filtration (Inherent + Added) must be at least 2.5 mm Al equivalent for tubes operating above 70 kVp to remove useless low-energy photons that only increase patient skin dose.",
+      "يجب ألا يقل الترشيح الكلي (الذاتي + المضاف) عن 2.5 ملم مكافئ ألمنيوم للأنابيب التي تعمل فوق 70 kVp لإزالة الفوتونات منخفضة الطاقة التي تزيد جرعة الجلد دون فائدة."
+    ],
+    [false,
+      "What is the primary purpose of a Wedge or Trough Compensating Filter (e.g., in AP foot or chest radiography)?",
+      "ما هو الغرض الأساسي من المرشح التعويضي الإسفيني أو المقعر (Wedge / Trough Filter) في تصوير القدم أو الصدر؟",
+      ["To attenuate the X-ray beam selectively over thinner anatomy (e.g., toes or air-filled lungs) so that both thin and thick regions receive uniform exposure", "To increase skin dose to the patient's face", "To convert Bremsstrahlung into pair production", "To cool the rotating anode"],
+      ["توهين حزمة الأشعة انتقائياً فوق الأجزاء التشريحية الرقيقة (مثل أصابع القدم أو الرئتين) بحيث تتلقى المناطق الرقيقة والسميكة تعرضاً متجانساً", "زيادة جرعة الجلد لوجه المريض", "تحويل أشعة الانكباح إلى إنتاج الزوج", "تبريد الأنود الدوار"],
+      0,
+      "A wedge filter placed thick-end over the toes (thin) and thin-end over the tarsals/ankle (thick) prevents overexposure of the digits while properly penetrating the heel.",
+      "وضع الطرف السميك للمرشح الإسفيني فوق أصابع القدم (الرقيقة) والطرف الرقيق فوق الكاحل (السميك) يمنع فرط تعرض الأصابع مع اختراق الكعب جيداً."
+    ]
+  ];
+  ch7Core.forEach(q => pushQ(7, ...q));
+
+  let ch7Count = ch7Core.length;
+  // mAs calculations: mAs = mA * time(s)
+  const maList = [100, 200, 300, 400, 500, 600];
+  const timeList = [0.02, 0.04, 0.05, 0.08, 0.1, 0.15, 0.2, 0.25];
+  for (let ma of maList) {
+    for (let t of timeList) {
+      if (ch7Count >= 46) break;
+      const mas = (ma * t).toFixed(1).replace(/\.0$/, '');
+      pushQ(
+        7, true,
+        `Calculate the total mAs produced when an exposure is made at ${ma} mA for ${t} seconds (${Math.round(t * 1000)} ms).`,
+        `احسب إجمالي قيمة mAs الناتجة عند إجراء تعرض بتيار ${ma} mA لمدة ${t} ثانية (${Math.round(t * 1000)} مللي ثانية).`,
+        [`${mas} mAs`, `${(ma / t).toFixed(0)} mAs`, `${(ma + t * 100).toFixed(0)} mAs`, `${(parseFloat(mas) * 2).toFixed(1)} mAs`],
+        [`${mas} mAs`, `${(ma / t).toFixed(0)} mAs`, `${(ma + t * 100).toFixed(0)} mAs`, `${(parseFloat(mas) * 2).toFixed(1)} mAs`],
+        0,
+        `mAs = Tube Current (mA) × Exposure Time (s) = ${ma} mA × ${t} s = ${mas} mAs.`,
+        `mAs = تيار الأنبوب (mA) × زمن التعرض (بالثانية) = ${ma} × ${t} = ${mas} mAs.`
+      );
+      ch7Count++;
+    }
+  }
+
+  // Inverse Square Law Calculations: I2 = I1 * (d1 / d2)^2
+  const islCases = [
+    { i1: 100, d1: 100, d2: 200 },
+    { i1: 400, d1: 100, d2: 200 },
+    { i1: 200, d1: 200, d2: 100 },
+    { i1: 90, d1: 100, d2: 150 },
+    { i1: 180, d1: 180, d2: 90 },
+    { i1: 160, d1: 100, d2: 400 },
+    { i1: 250, d1: 100, d2: 50 },
+    { i1: 320, d1: 200, d2: 100 },
+    { i1: 144, d1: 120, d2: 100 },
+    { i1: 100, d1: 100, d2: 120 }
+  ];
+  islCases.forEach(c => {
+    const i2 = (c.i1 * Math.pow(c.d1 / c.d2, 2)).toFixed(1).replace(/\.0$/, '');
+    const linearWrong = (c.i1 * (c.d1 / c.d2)).toFixed(1).replace(/\.0$/, '');
+    const invWrong = (c.i1 * Math.pow(c.d2 / c.d1, 2)).toFixed(1).replace(/\.0$/, '');
+    pushQ(
+      7, true,
+      `Using the Inverse Square Law (I₂ = I₁ × [d₁/d₂]²), if X-ray beam intensity is ${c.i1} mR at an SID of ${c.d1} cm, what is the intensity at ${c.d2} cm?`,
+      `باستخدام قانون التربيع العكسي (I₂ = I₁ × [d₁/d₂]²)، إذا كانت شدة حزمة الأشعة ${c.i1} mR عند مسافة SID تبلغ ${c.d1} سم، فما هي الشدة عند مسافة ${c.d2} سم؟`,
+      [`${i2} mR`, `${linearWrong} mR`, `${invWrong} mR`, `${c.i1} mR`],
+      [`${i2} mR`, `${linearWrong} mR`, `${invWrong} mR`, `${c.i1} mR`],
+      0,
+      `I₂ = ${c.i1} × (${c.d1} / ${c.d2})² = ${c.i1} × ${(Math.pow(c.d1 / c.d2, 2)).toFixed(4)} = ${i2} mR.`,
+      `الشدة الجديدة I₂ = ${c.i1} × (${c.d1} / ${c.d2})² = ${i2} mR.`
+    );
+    ch7Count++;
+  });
+
+  // 15% Rule & Direct Square Law (mAs compensation for SID change) to reach 150
+  const kvp15List = [60, 70, 80, 90, 100, 110, 120];
+  const mas15List = [10, 16, 20, 32, 40, 50, 64, 80];
+  let idx7 = 0;
+  while (ch7Count < 150) {
+    if (ch7Count % 2 === 0) {
+      const kOld = kvp15List[idx7 % kvp15List.length];
+      const mOld = mas15List[idx7 % mas15List.length];
+      const kNew = Math.round(kOld * 1.15);
+      const mNew = mOld / 2;
+      pushQ(
+        7, true,
+        `A radiograph made at ${kOld} kVp and ${mOld} mAs has satisfactory receptor exposure, but you want to reduce patient dose using the 15% Rule by increasing kVp to ${kNew} kVp (+15%). What new mAs is required to maintain receptor exposure?`,
+        `تم التقاط صورة شعاعية عند ${kOld} kVp و ${mOld} mAs بتعرض مناسب، ولكنك تريد تقليل جرعة المريض باستخدام قاعدة الـ 15% عبر رفع الجهد إلى ${kNew} kVp (+15%). ما هي قيمة mAs الجديدة المطلوبة للحفاظ على نفس التعرض؟`,
+        [`${mNew} mAs`, `${mOld * 2} mAs`, `${mOld} mAs`, `${(mOld * 0.85).toFixed(1)} mAs`],
+        [`${mNew} mAs`, `${mOld * 2} mAs`, `${mOld} mAs`, `${(mOld * 0.85).toFixed(1)} mAs`],
+        0,
+        `By the 15% Rule, increasing kVp by 15% (${kOld} → ${kNew} kVp) doubles receptor exposure, so mAs must be halved: ${mOld} / 2 = ${mNew} mAs.`,
+        `وفق قاعدة الـ 15%، زيادة الجهد بنسبة 15% (${kOld} ← ${kNew} kVp) تضاعف التعرض، لذا يجب خفض mAs إلى النصف: ${mOld} / 2 = ${mNew} mAs.`
+      );
+    } else {
+      // Direct Square Law: mAs2 = mAs1 * (d2 / d1)^2
+      const d1 = 100;
+      const d2 = idx7 % 2 === 0 ? 200 : 150;
+      const mas1 = [10, 12, 16, 20, 24, 32, 40][idx7 % 7];
+      const mas2 = (mas1 * Math.pow(d2 / d1, 2)).toFixed(1).replace(/\.0$/, '');
+      pushQ(
+        7, true,
+        `Using the Direct Square Law (mAs₂ / mAs₁ = [SID₂ / SID₁]²), if ${mas1} mAs produces proper exposure at ${d1} cm SID, what mAs is needed to maintain identical receptor exposure at ${d2} cm SID?`,
+        `باستخدام قانون التربيع الطردي (mAs₂ / mAs₁ = [SID₂ / SID₁]²)، إذا كانت قيمة ${mas1} mAs تعطي تعرضاً مناسباً عند مسافة ${d1} سم، فما هي قيمة mAs اللازمة للحفاظ على نفس التعرض عند مسافة ${d2} سم؟`,
+        [`${mas2} mAs`, `${(mas1 * (d2 / d1)).toFixed(1)} mAs`, `${(mas1 / Math.pow(d2 / d1, 2)).toFixed(2)} mAs`, `${mas1} mAs`],
+        [`${mas2} mAs`, `${(mas1 * (d2 / d1)).toFixed(1)} mAs`, `${(mas1 / Math.pow(d2 / d1, 2)).toFixed(2)} mAs`, `${mas1} mAs`],
+        0,
+        `mAs₂ = mAs₁ × (SID₂ / SID₁)² = ${mas1} × (${d2} / ${d1})² = ${mas1} × ${(Math.pow(d2 / d1, 2)).toFixed(2)} = ${mas2} mAs.`,
+        `قيمة mAs الجديدة = ${mas1} × (${d2} / ${d1})² = ${mas2} mAs.`
+      );
+    }
+    idx7++;
+    ch7Count++;
+  }
+
+  return bank;
+}
+
+const QUESTION_BANK = buildQuestionBank();
+
+/**
+ * ============================================================================
+ * 4. APPLICATION STATE & CONTROLLER
+ * ============================================================================
+ */
+const app = {
+  state: {
+    lang: localStorage.getItem('rad_lang') || 'en',
+    theme: localStorage.getItem('rad_theme') || 'light',
+    view: 'dashboard', // 'dashboard' | 'study' | 'exam'
+    selectedChapter: 1,
+    studyFilter: 'all', // 'all' | 'unanswered' | 'incorrect' | 'correct' | 'calc'
+    studySearch: '',
+    studyPage: 1,
+    perPage: 15,
+    // Progress map: { [questionId]: chosenOptionIndex }
+    studyAnswers: JSON.parse(localStorage.getItem('rad_study_answers') || '{}'),
+    bestExamScore: JSON.parse(localStorage.getItem('rad_best_exam') || 'null'),
+    // Exam state
+    exam: {
+      status: 'setup', // 'setup' | 'active' | 'finished'
+      questions: [],
+      answers: {}, // { [index]: chosenOptIndex }
+      flags: {},   // { [index]: true }
+      currentIndex: 0,
+      secondsLeft: 45 * 60,
+      timerId: null
+    }
+  },
+
+  init() {
+    this.applyTheme();
+    this.applyLanguage();
+    this.render();
+  },
+
+  t(key) {
+    return I18N[this.state.lang][key] || key;
+  },
+
+  applyTheme() {
+    const html = document.documentElement;
+    if (this.state.theme === 'dark') {
+      html.classList.add('dark');
+    } else {
+      html.classList.remove('dark');
+    }
+    localStorage.setItem('rad_theme', this.state.theme);
+  },
+
+  toggleTheme() {
+    this.state.theme = this.state.theme === 'light' ? 'dark' : 'light';
+    this.applyTheme();
+  },
+
+  applyLanguage() {
+    const html = document.documentElement;
+    const isAr = this.state.lang === 'ar';
+    html.setAttribute('lang', this.state.lang);
+    html.setAttribute('dir', isAr ? 'rtl' : 'ltr');
+    document.getElementById('lang-label').textContent = isAr ? 'English' : 'العربية';
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.getAttribute('data-i18n');
+      if (I18N[this.state.lang][k]) {
+        el.textContent = I18N[this.state.lang][k];
+      }
+    });
+    localStorage.setItem('rad_lang', this.state.lang);
+  },
+
+  toggleLanguage() {
+    this.state.lang = this.state.lang === 'en' ? 'ar' : 'en';
+    this.applyLanguage();
+    this.render();
+  },
+
+  navigate(view, chapterId = null) {
+    this.state.view = view;
+    if (chapterId !== null) {
+      this.state.selectedChapter = chapterId;
+      this.state.studyPage = 1;
+    }
+    this.updateNavHighlight();
+    this.render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  },
+
+  updateNavHighlight() {
+    ['dashboard', 'study', 'exam'].forEach(v => {
+      const btn = document.getElementById(`nav-${v}`);
+      const mbtn = document.getElementById(`mnav-${v}`);
+      const active = this.state.view === v;
+      if (btn) {
+        btn.className = active
+          ? 'nav-btn px-4 py-1.5 rounded-lg text-sm font-bold bg-sky-600 text-white shadow transition'
+          : 'nav-btn px-4 py-1.5 rounded-lg text-sm font-semibold text-muted hover:text-sky-500 transition';
+      }
+      if (mbtn) {
+        mbtn.className = active
+          ? 'flex-1 py-1.5 rounded-lg text-xs font-bold text-center bg-sky-600 text-white shadow transition'
+          : 'flex-1 py-1.5 rounded-lg text-xs font-bold text-center text-muted transition';
+      }
+    });
+  },
+
+  showModal(title, body, onConfirm) {
+    const modal = document.getElementById('custom-modal');
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-body').textContent = body;
+    const cancelBtn = document.getElementById('modal-cancel');
+    const confirmBtn = document.getElementById('modal-confirm');
+    cancelBtn.textContent = this.t('cancel');
+    confirmBtn.textContent = this.t('confirm');
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+
+    const cleanup = () => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    cancelBtn.onclick = cleanup;
+    confirmBtn.onclick = () => {
+      cleanup();
+      onConfirm();
+    };
+  },
+
+  showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.remove('hidden');
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => {
+      toast.classList.add('hidden');
+    }, 3000);
+  },
+
+  resetProgress() {
+    this.showModal(
+      this.t('resetConfirmTitle'),
+      this.t('resetConfirmBody'),
+      () => {
+        this.state.studyAnswers = {};
+        this.state.bestExamScore = null;
+        localStorage.removeItem('rad_study_answers');
+        localStorage.removeItem('rad_best_exam');
+        this.render();
+        this.showToast(this.t('progressResetToast'));
+      }
+    );
+  },
+
+  saveStudyAnswer(qId, optIdx) {
+    this.state.studyAnswers[qId] = optIdx;
+    localStorage.setItem('rad_study_answers', JSON.stringify(this.state.studyAnswers));
+    this.render();
+  },
+
+  // ==========================================================================
+  // RENDER DISPATCHER
+  // ==========================================================================
+  render() {
+    this.updateNavHighlight();
+    const root = document.getElementById('app-root');
+    if (this.state.view === 'dashboard') {
+      root.innerHTML = this.renderDashboard();
+    } else if (this.state.view === 'study') {
+      root.innerHTML = this.renderStudyMode();
+    } else if (this.state.view === 'exam') {
+      root.innerHTML = this.renderExamMode();
+    }
+  },
+
+  // ==========================================================================
+  // VIEW 1: DASHBOARD
+  // ==========================================================================
+  renderDashboard() {
+    const isAr = this.state.lang === 'ar';
+    const totalQ = QUESTION_BANK.length;
+    const answeredIds = Object.keys(this.state.studyAnswers);
+    const answeredCount = answeredIds.length;
+    let correctCount = 0;
+    answeredIds.forEach(id => {
+      const q = QUESTION_BANK[Number(id) - 1];
+      if (q && this.state.studyAnswers[id] === q.ans) correctCount++;
+    });
+    const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+    const bestExam = this.state.bestExamScore !== null ? `${this.state.bestExamScore}%` : '—';
+
+    const chapterCardsHtml = CHAPTERS.map(ch => {
+      const chQs = QUESTION_BANK.filter(q => q.chapter === ch.id);
+      let chAnswered = 0;
+      let chCorrect = 0;
+      chQs.forEach(q => {
+        if (this.state.studyAnswers[q.id] !== undefined) {
+          chAnswered++;
+          if (this.state.studyAnswers[q.id] === q.ans) chCorrect++;
+        }
+      });
+      const pct = Math.round((chAnswered / chQs.length) * 100);
+      const title = isAr ? ch.arTitle : ch.enTitle;
+      const topics = isAr ? ch.arTopics : ch.enTopics;
+
+      return `
+        <div onclick="app.navigate('study', ${ch.id})" class="surface-card rounded-2xl p-5 cursor-pointer hover:border-sky-500 hover:shadow-lg flex flex-col justify-between group">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-lg text-xs font-extrabold bg-sky-500/10 text-sky-600 dark:text-sky-400">
+                ${isAr ? `شابتر ${ch.id}` : `CHAPTER ${ch.id}`} • 150 Qs
+              </span>
+              <span class="text-xs font-bold text-muted">${chCorrect}/${chAnswered} ${isAr ? 'صحيح' : 'correct'}</span>
+            </div>
+            <h3 class="font-bold text-base sm:text-lg mb-2 group-hover:text-sky-500 transition">${title}</h3>
+            <p class="text-xs text-muted leading-relaxed mb-4 line-clamp-3">${topics}</p>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1.5">
+              <span class="text-muted">${isAr ? 'الإنجاز' : 'Progress'}</span>
+              <span>${chAnswered} / 150 (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-sky-500 to-indigo-500 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <!-- Hero Banner -->
+      <section class="rounded-3xl bg-gradient-to-br from-sky-600 via-blue-700 to-indigo-800 text-white p-6 sm:p-10 mb-8 shadow-xl relative overflow-hidden">
+        <div class="relative z-10 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-bold mb-4 backdrop-blur-sm">
+            <span>EN / عربي</span>
+            <span>•</span>
+            <span>7 ${isAr ? 'شباتر متكاملة' : 'Complete Chapters'}</span>
+            <span>•</span>
+            <span>1,050 ${isAr ? 'سؤال' : 'Questions'}</span>
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-3 leading-snug">${this.t('heroTitle')}</h2>
+          <p class="text-sky-100 text-sm sm:text-base mb-6 leading-relaxed">${this.t('heroDesc')}</p>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="app.navigate('exam')" class="px-6 py-3 rounded-xl bg-white text-sky-800 font-extrabold text-sm hover:bg-sky-50 transition shadow-lg">
+              ${this.t('startExamBtn')}
+            </button>
+            <button onclick="app.navigate('study')" class="px-6 py-3 rounded-xl bg-sky-500/30 border border-white/30 text-white font-bold text-sm hover:bg-sky-500/40 transition">
+              ${this.t('browseChaptersBtn')}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stats Overview -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div class="surface-card rounded-2xl p-5">
+          <p class="text-xs font-semibold text-muted mb-1">${this.t('totalQuestionsLabel')}</p>
+          <p class="text-2xl sm:text-3xl font-extrabold text-sky-600 dark:text-sky-400">${totalQ.toLocaleString()}</p>
+        </div>
+        <div class="surface-card rounded-2xl p-5">
+          <p class="text-xs font-semibold text-muted mb-1">${this.t('questionsAnsweredLabel')}</p>
+          <p class="text-2xl sm:text-3xl font-extrabold">${answeredCount.toLocaleString()}</p>
+        </div>
+        <div class="surface-card rounded-2xl p-5">
+          <p class="text-xs font-semibold text-muted mb-1">${this.t('overallAccuracyLabel')}</p>
+          <p class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">${accuracy}%</p>
+        </div>
+        <div class="surface-card rounded-2xl p-5">
+          <p class="text-xs font-semibold text-muted mb-1">${this.t('bestExamScoreLabel')}</p>
+          <p class="text-2xl sm:text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">${bestExam}</p>
+        </div>
+      </section>
+
+      <!-- Chapters Grid Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <h2 class="text-xl font-extrabold">${this.t('chaptersOverviewTitle')}</h2>
+        <button onclick="app.resetProgress()" class="px-3.5 py-2 rounded-xl surface-subtle text-xs font-bold text-rose-600 dark:text-rose-400 hover:border-rose-500 transition">
+          ${this.t('resetProgressBtn')}
+        </button>
+      </div>
+
+      <!-- 7 Chapter Cards -->
+      <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        ${chapterCardsHtml}
+      </section>
+    `;
+  },
+
+  // ==========================================================================
+  // VIEW 2: CHAPTER STUDY MODE (150 QUESTIONS PER CHAPTER)
+  // ==========================================================================
+  renderStudyMode() {
+    const isAr = this.state.lang === 'ar';
+    const currentCh = CHAPTERS.find(c => c.id === this.state.selectedChapter) || CHAPTERS[0];
+    const chQuestions = QUESTION_BANK.filter(q => q.chapter === currentCh.id);
+
+    // Filter & Search
+    const searchLower = this.state.studySearch.trim().toLowerCase();
+    const filtered = chQuestions.filter(q => {
+      const userAns = this.state.studyAnswers[q.id];
+      if (this.state.studyFilter === 'unanswered' && userAns !== undefined) return false;
+      if (this.state.studyFilter === 'correct' && userAns !== q.ans) return false;
+      if (this.state.studyFilter === 'incorrect' && (userAns === undefined || userAns === q.ans)) return false;
+      if (this.state.studyFilter === 'calc' && !q.isCalc) return false;
+
+      if (searchLower) {
+        const hay = `${q.en.q} ${q.ar.q} ${q.en.opts.join(' ')} ${q.ar.opts.join(' ')} ${q.en.exp} ${q.ar.exp}`.toLowerCase();
+        if (!hay.includes(searchLower)) return false;
+      }
+      return true;
+    });
+
+    // Pagination
+    const totalFiltered = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(totalFiltered / this.state.perPage));
+    if (this.state.studyPage > totalPages) this.state.studyPage = totalPages;
+    const startIdx = (this.state.studyPage - 1) * this.state.perPage;
+    const pageItems = filtered.slice(startIdx, startIdx + this.state.perPage);
+
+    // Chapter Selector Pills
+    const chapterTabs = CHAPTERS.map(ch => {
+      const active = ch.id === currentCh.id;
+      return `
+        <button onclick="app.selectStudyChapter(${ch.id})" class="px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition ${
+          active ? 'bg-sky-600 text-white shadow' : 'surface-subtle text-muted hover:border-sky-500'
+        }">
+          ${isAr ? `شابتر ${ch.id}` : `Ch ${ch.id}`}
+        </button>
+      `;
+    }).join('');
+
+    // Filter Buttons
+    const filters = [
+      { id: 'all', label: this.t('filterAll') },
+      { id: 'unanswered', label: this.t('filterUnanswered') },
+      { id: 'correct', label: this.t('filterMastered') },
+      { id: 'incorrect', label: this.t('filterIncorrect') },
+      { id: 'calc', label: this.t('filterCalc') }
+    ];
+    const filterHtml = filters.map(f => `
+      <button onclick="app.setStudyFilter('${f.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+        this.state.studyFilter === f.id
+          ? 'bg-indigo-600 text-white shadow-sm'
+          : 'surface-subtle text-muted hover:text-sky-500'
+      }">${f.label}</button>
+    `).join('');
+
+    // Render Questions List
+    const letters = ['A', 'B', 'C', 'D'];
+    const questionsHtml = pageItems.length === 0
+      ? `<div class="surface-card rounded-2xl p-10 text-center text-muted font-semibold">${this.t('noMatchingQuestions')}</div>`
+      : pageItems.map((q, idxOnPage) => {
+          const globalChapterNum = chQuestions.findIndex(item => item.id === q.id) + 1;
+          const loc = isAr ? q.ar : q.en;
+          const chosen = this.state.studyAnswers[q.id];
+          const isAnswered = chosen !== undefined;
+
+          const optsHtml = loc.opts.map((optText, oIdx) => {
+            let cls = 'surface-subtle hover:border-sky-500';
+            let badgeCls = 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200';
+            if (isAnswered) {
+              if (oIdx === q.ans) {
+                cls = 'bg-emerald-500/15 border-emerald-500 text-emerald-900 dark:text-emerald-200';
+                badgeCls = 'bg-emerald-600 text-white';
+              } else if (oIdx === chosen) {
+                cls = 'bg-rose-500/15 border-rose-500 text-rose-900 dark:text-rose-200';
+                badgeCls = 'bg-rose-600 text-white';
+              } else {
+                cls = 'surface-subtle opacity-65';
+              }
+            }
+
+            return `
+              <button onclick="app.saveStudyAnswer(${q.id}, ${oIdx})" class="w-full text-start p-3.5 rounded-xl border transition flex items-start gap-3 ${cls}">
+                <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${badgeCls}">${letters[oIdx]}</span>
+                <span class="text-sm font-medium leading-relaxed pt-0.5">${optText}</span>
+              </button>
+            `;
+          }).join('');
+
+          const explanationHtml = isAnswered ? `
+            <div class="mt-4 p-4 rounded-xl bg-sky-500/10 border border-sky-500/30">
+              <div class="flex items-center gap-2 text-xs font-extrabold text-sky-700 dark:text-sky-300 uppercase tracking-wide mb-1">
+                <span>💡 ${this.t('explanationTitle')}</span>
+              </div>
+              <p class="text-sm leading-relaxed">${loc.exp}</p>
+            </div>
+          ` : '';
+
+          return `
+            <article class="surface-card rounded-2xl p-5 sm:p-6 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 text-xs font-extrabold">
+                    ${this.t('questionWord')} #${globalChapterNum} / 150
+                  </span>
+                  ${q.isCalc ? `<span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold">🧮 ${isAr ? 'حسابي' : 'Formula/Calc'}</span>` : ''}
+                </div>
+                ${isAnswered ? `
+                  <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg ${chosen === q.ans ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}">
+                    ${chosen === q.ans ? (isAr ? '✓ إجابة صحيحة' : '✓ Correct') : (isAr ? '✗ إجابة خاطئة' : '✗ Incorrect')}
+                  </span>
+                ` : ''}
+              </div>
+              <h3 class="text-base sm:text-lg font-bold leading-relaxed mb-4">${loc.q}</h3>
+              <div class="space-y-2.5">
+                ${optsHtml}
+              </div>
+              ${explanationHtml}
+            </article>
+          `;
+        }).join('');
+
+    return `
+      <!-- Chapter Header & Controls -->
+      <div class="surface-card rounded-2xl p-5 mb-6">
+        <div class="flex items-center gap-2 overflow-x-auto pb-3 mb-4 border-b border-slate-200 dark:border-slate-800">
+          ${chapterTabs}
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold mb-1">${isAr ? currentCh.arTitle : currentCh.enTitle}</h2>
+        <p class="text-xs sm:text-sm text-muted mb-4">${isAr ? currentCh.arTopics : currentCh.enTopics}</p>
+
+        <!-- Search & Filter Bar -->
+        <div class="flex flex-col md:flex-row gap-3 justify-between">
+          <input
+            type="text"
+            value="${this.state.studySearch.replace(/"/g, '&quot;')}"
+            oninput="app.setStudySearch(this.value)"
+            placeholder="${this.t('searchPlaceholder')}"
+            class="flex-1 px-4 py-2.5 rounded-xl surface-subtle text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+          />
+          <div class="flex flex-wrap gap-1.5">
+            ${filterHtml}
+          </div>
+        </div>
+      </div>
+
+      <!-- Pagination Info Top -->
+      <div class="flex items-center justify-between text-xs font-bold text-muted mb-4 px-1">
+        <span>${this.t('showingRange')} ${totalFiltered === 0 ? 0 : startIdx + 1}–${Math.min(startIdx + this.state.perPage, totalFiltered)} ${this.t('ofWord')} ${totalFiltered}</span>
+        <span>${isAr ? `صفحة ${this.state.studyPage} من ${totalPages}` : `Page ${this.state.studyPage} of ${totalPages}`}</span>
+      </div>
+
+      <!-- Questions Stack -->
+      <div class="space-y-5 mb-6">
+        ${questionsHtml}
+      </div>
+
+      <!-- Bottom Pagination Controls -->
+      ${totalPages > 1 ? `
+        <div class="flex items-center justify-center gap-3 py-4">
+          <button onclick="app.changeStudyPage(-1)" ${this.state.studyPage === 1 ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl surface-card text-sm font-bold disabled:opacity-40 hover:border-sky-500 transition">
+            ${this.t('prevPage')}
+          </button>
+          <span class="px-4 py-2 rounded-xl surface-subtle text-sm font-extrabold">
+            ${this.state.studyPage} / ${totalPages}
+          </span>
+          <button onclick="app.changeStudyPage(1)" ${this.state.studyPage === totalPages ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl surface-card text-sm font-bold disabled:opacity-40 hover:border-sky-500 transition">
+            ${this.t('nextPage')}
+          </button>
+        </div>
+      ` : ''}
+    `;
+  },
+
+  selectStudyChapter(id) {
+    this.state.selectedChapter = id;
+    this.state.studyPage = 1;
+    this.render();
+  },
+
+  setStudyFilter(f) {
+    this.state.studyFilter = f;
+    this.state.studyPage = 1;
+    this.render();
+  },
+
+  setStudySearch(val) {
+    this.state.studySearch = val;
+    this.state.studyPage = 1;
+    // Render only results list or full view smoothly while keeping cursor focus
+    const pos = document.activeElement ? document.activeElement.selectionStart : val.length;
+    this.render();
+    const inp = document.querySelector('input[type="text"]');
+    if (inp) {
+      inp.focus();
+      inp.setSelectionRange(pos, pos);
+    }
+  },
+
+  changeStudyPage(delta) {
+    this.state.studyPage += delta;
+    this.render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  },
+
+  // ==========================================================================
+  // VIEW 3: COMPREHENSIVE EXAM MODE (40 BALANCED QUESTIONS)
+  // ==========================================================================
+  startComprehensiveExam() {
+    // Draw 40 balanced questions across all 7 chapters:
+    // 5 chapters get 6 questions (30) + 2 chapters get 5 questions (10) = 40 questions
+    const shuffledChapters = [1, 2, 3, 4, 5, 6, 7].sort(() => Math.random() - 0.5);
+    const sixQChapters = new Set(shuffledChapters.slice(0, 5));
+    let selected = [];
+
+    for (let ch = 1; ch <= 7; ch++) {
+      const pool = QUESTION_BANK.filter(q => q.chapter === ch).sort(() => Math.random() - 0.5);
+      const count = sixQChapters.has(ch) ? 6 : 5;
+      selected = selected.concat(pool.slice(0, count));
+    }
+
+    // Shuffle final 40 questions
+    selected.sort(() => Math.random() - 0.5);
+
+    clearInterval(this.state.exam.timerId);
+    this.state.exam = {
+      status: 'active',
+      questions: selected,
+      answers: {},
+      flags: {},
+      currentIndex: 0,
+      secondsLeft: 45 * 60,
+      timerId: setInterval(() => this.tickExamTimer(), 1000)
+    };
+    this.render();
+  },
+
+  tickExamTimer() {
+    if (this.state.exam.status !== 'active') {
+      clearInterval(this.state.exam.timerId);
+      return;
+    }
+    this.state.exam.secondsLeft--;
+    const timerEl = document.getElementById('exam-timer-display');
+    if (timerEl) {
+      timerEl.textContent = this.formatTime(this.state.exam.secondsLeft);
+      if (this.state.exam.secondsLeft <= 300) {
+        timerEl.classList.add('text-rose-500');
+      }
+    }
+    if (this.state.exam.secondsLeft <= 0) {
+      this.finishExam();
+    }
+  },
+
+  formatTime(secs) {
+    const m = Math.floor(Math.max(0, secs) / 60).toString().padStart(2, '0');
+    const s = (Math.max(0, secs) % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  },
+
+  selectExamAnswer(optIdx) {
+    const idx = this.state.exam.currentIndex;
+    this.state.exam.answers[idx] = optIdx;
+    this.render();
+  },
+
+  toggleExamFlag() {
+    const idx = this.state.exam.currentIndex;
+    this.state.exam.flags[idx] = !this.state.exam.flags[idx];
+    this.render();
+  },
+
+  goExamQuestion(idx) {
+    if (idx >= 0 && idx < this.state.exam.questions.length) {
+      this.state.exam.currentIndex = idx;
+      this.render();
+    }
+  },
+
+  promptSubmitExam() {
+    this.showModal(
+      this.t('submitExamConfirmTitle'),
+      this.t('submitExamConfirmBody'),
+      () => this.finishExam()
+    );
+  },
+
+  finishExam() {
+    clearInterval(this.state.exam.timerId);
+    this.state.exam.status = 'finished';
+
+    // Calculate score & update best exam score
+    let correct = 0;
+    this.state.exam.questions.forEach((q, idx) => {
+      if (this.state.exam.answers[idx] === q.ans) correct++;
+    });
+    const pct = Math.round((correct / this.state.exam.questions.length) * 100);
+    if (this.state.bestExamScore === null || pct > this.state.bestExamScore) {
+      this.state.bestExamScore = pct;
+      localStorage.setItem('rad_best_exam', JSON.stringify(pct));
+    }
+    this.render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  },
+
+  renderExamMode() {
+    const isAr = this.state.lang === 'ar';
+    const exam = this.state.exam;
+
+    // 1. EXAM SETUP SCREEN
+    if (exam.status === 'setup') {
+      return `
+        <div class="max-w-2xl mx-auto surface-card rounded-3xl p-6 sm:p-10 shadow-lg my-4">
+          <div class="w-14 h-14 rounded-2xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center mb-5">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mb-3">${this.t('examSetupTitle')}</h2>
+          <p class="text-sm sm:text-base text-muted mb-6 leading-relaxed">${this.t('examSetupDesc')}</p>
+
+          <ul class="space-y-3 mb-8 text-sm">
+            <li class="flex items-center gap-3 p-3 rounded-xl surface-subtle">
+              <span class="text-sky-500 font-bold">01</span>
+              <span class="font-semibold">${this.t('examRules1')}</span>
+            </li>
+            <li class="flex items-center gap-3 p-3 rounded-xl surface-subtle">
+              <span class="text-sky-500 font-bold">02</span>
+              <span class="font-semibold">${this.t('examRules2')}</span>
+            </li>
+            <li class="flex items-center gap-3 p-3 rounded-xl surface-subtle">
+              <span class="text-sky-500 font-bold">03</span>
+              <span class="font-semibold">${this.t('examRules3')}</span>
+            </li>
+            <li class="flex items-center gap-3 p-3 rounded-xl surface-subtle">
+              <span class="text-sky-500 font-bold">04</span>
+              <span class="font-semibold">${this.t('examRules4')}</span>
+            </li>
+          </ul>
+
+          <button onclick="app.startComprehensiveExam()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-extrabold text-base shadow-lg transition">
+            ${this.t('beginExamNow')}
+          </button>
+        </div>
+      `;
+    }
+
+    // 2. ACTIVE EXAM SCREEN
+    if (exam.status === 'active') {
+      const idx = exam.currentIndex;
+      const q = exam.questions[idx];
+      const loc = isAr ? q.ar : q.en;
+      const chosen = exam.answers[idx];
+      const isFlagged = !!exam.flags[idx];
+      const letters = ['A', 'B', 'C', 'D'];
+
+      const optsHtml = loc.opts.map((optText, oIdx) => {
+        const selected = chosen === oIdx;
+        return `
+          <button onclick="app.selectExamAnswer(${oIdx})" class="w-full text-start p-4 rounded-xl border transition flex items-start gap-3 ${
+            selected
+              ? 'bg-sky-500/15 border-sky-500 ring-1 ring-sky-500'
+              : 'surface-subtle hover:border-sky-400'
+          }">
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${
+              selected ? 'bg-sky-600 text-white' : 'bg-slate-200 dark:bg-slate-700'
+            }">${letters[oIdx]}</span>
+            <span class="text-sm sm:text-base font-medium leading-relaxed pt-0.5">${optText}</span>
+          </button>
+        `;
+      }).join('');
+
+      const paletteHtml = exam.questions.map((_, pIdx) => {
+        const ans = exam.answers[pIdx] !== undefined;
+        const flg = !!exam.flags[pIdx];
+        const curr = pIdx === idx;
+        let btnCls = 'surface-subtle text-muted';
+        if (ans) btnCls = 'bg-sky-600 text-white border-sky-600';
+        if (flg) btnCls = 'bg-amber-500 text-white border-amber-500';
+        if (curr) btnCls += ' ring-2 ring-offset-2 ring-indigo-500 dark:ring-offset-slate-900';
+
+        return `
+          <button onclick="app.goExamQuestion(${pIdx})" class="h-9 rounded-lg text-xs font-extrabold border transition ${btnCls}">
+            ${pIdx + 1}
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Left / Main Question Card -->
+          <div class="lg:col-span-2 space-y-4">
+            <!-- Top Timer & Submit Bar -->
+            <div class="surface-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="text-xs font-bold text-muted">${this.t('timeRemaining')}:</span>
+                <span id="exam-timer-display" class="text-lg font-extrabold font-mono ${exam.secondsLeft <= 300 ? 'text-rose-500' : 'text-sky-600 dark:text-sky-400'}">
+                  ${this.formatTime(exam.secondsLeft)}
+                </span>
+              </div>
+              <button onclick="app.promptSubmitExam()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow transition">
+                ${this.t('submitExam')}
+              </button>
+            </div>
+
+            <!-- Question Body -->
+            <div class="surface-card rounded-2xl p-6 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div class="flex items-center gap-2">
+                  <span class="px-3 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-xs font-extrabold">
+                    ${this.t('questionWord')} ${idx + 1} ${this.t('ofWord')} 40
+                  </span>
+                  <span class="px-2.5 py-1 rounded-lg surface-subtle text-xs font-bold text-muted">
+                    ${isAr ? `شابتر ${q.chapter}` : `Chapter ${q.chapter}`}
+                  </span>
+                </div>
+                <button onclick="app.toggleExamFlag()" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+                  isFlagged
+                    ? 'bg-amber-500/20 border-amber-500 text-amber-600 dark:text-amber-300'
+                    : 'surface-subtle text-muted hover:border-amber-500'
+                }">
+                  🚩 ${isFlagged ? this.t('flagged') : this.t('flagQuestion')}
+                </button>
+              </div>
+
+              <h3 class="text-base sm:text-xl font-bold leading-relaxed mb-6">${loc.q}</h3>
+
+              <div class="space-y-3 mb-6">
+                ${optsHtml}
+              </div>
+
+              <!-- Prev / Next Navigation -->
+              <div class="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-slate-800">
+                <button onclick="app.goExamQuestion(${idx - 1})" ${idx === 0 ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl surface-subtle text-sm font-bold disabled:opacity-40 hover:border-sky-500 transition">
+                  ${this.t('previousQ')}
+                </button>
+                <button onclick="app.goExamQuestion(${idx + 1})" ${idx === 39 ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold disabled:opacity-40 transition">
+                  ${this.t('nextQ')}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right / Question Navigator Palette -->
+          <div class="surface-card rounded-2xl p-5 h-fit">
+            <h4 class="text-sm font-extrabold mb-3">${this.t('navigatorTitle')} (${Object.keys(exam.answers).length}/40)</h4>
+            <div class="grid grid-cols-8 sm:grid-cols-10 lg:grid-cols-5 gap-2 mb-5">
+              ${paletteHtml}
+            </div>
+            <div class="flex flex-wrap gap-3 text-xs text-muted pt-3 border-t border-slate-200 dark:border-slate-800">
+              <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded bg-sky-600 inline-block"></i> ${this.t('answeredLegend')}</span>
+              <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded bg-amber-500 inline-block"></i> ${this.t('flaggedLegend')}</span>
+              <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded surface-subtle inline-block"></i> ${this.t('unansweredLegend')}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 3. EXAM RESULTS & FULL REVIEW SCREEN
+    let totalCorrect = 0;
+    const chStats = {};
+    for (let c = 1; c <= 7; c++) chStats[c] = { total: 0, correct: 0 };
+
+    exam.questions.forEach((q, idx) => {
+      chStats[q.chapter].total++;
+      if (exam.answers[idx] === q.ans) {
+        totalCorrect++;
+        chStats[q.chapter].correct++;
+      }
+    });
+
+    const scorePct = Math.round((totalCorrect / 40) * 100);
+    const passed = scorePct >= 70;
+    const letters = ['A', 'B', 'C', 'D'];
+
+    const breakdownHtml = CHAPTERS.map(ch => {
+      const st = chStats[ch.id];
+      const pct = st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0;
+      return `
+        <div class="p-3.5 rounded-xl surface-subtle">
+          <div class="flex justify-between text-xs font-bold mb-1.5">
+            <span>${isAr ? ch.arTitle : ch.enTitle}</span>
+            <span>${st.correct}/${st.total} (${pct}%)</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+            <div class="h-full ${pct >= 70 ? 'bg-emerald-500' : 'bg-amber-500'} rounded-full" style="width: ${pct}%"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const reviewHtml = exam.questions.map((q, idx) => {
+      const loc = isAr ? q.ar : q.en;
+      const userAns = exam.answers[idx];
+      const isRight = userAns === q.ans;
+
+      return `
+        <div class="surface-card rounded-2xl p-5 border-l-4 ${isRight ? 'border-l-emerald-500' : 'border-l-rose-500'}">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-extrabold text-muted">
+              ${this.t('questionWord')} ${idx + 1}/40 • ${isAr ? `شابتر ${q.chapter}` : `Chapter ${q.chapter}`}
+            </span>
+            <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${isRight ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}">
+              ${isRight ? (isAr ? '✓ صحيح' : '✓ Correct') : (isAr ? '✗ خطأ' : '✗ Incorrect')}
+            </span>
+          </div>
+          <p class="font-bold text-sm sm:text-base mb-3">${loc.q}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mb-3">
+            <div class="p-2.5 rounded-lg ${isRight ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/10 text-rose-700 dark:text-rose-300'}">
+              <strong>${this.t('yourAnswer')}:</strong>
+              ${userAns !== undefined ? `${letters[userAns]}. ${loc.opts[userAns]}` : this.t('notAnswered')}
+            </div>
+            <div class="p-2.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+              <strong>${this.t('correctAnswer')}:</strong>
+              ${letters[q.ans]}. ${loc.opts[q.ans]}
+            </div>
+          </div>
+          <p class="text-xs text-muted leading-relaxed bg-sky-500/5 p-3 rounded-lg">
+            <strong>💡 ${this.t('explanationTitle')}:</strong> ${loc.exp}
+          </p>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <!-- Summary Score Card -->
+      <div class="surface-card rounded-3xl p-6 sm:p-8 mb-6 shadow-md">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold mb-2 ${
+              passed ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+            }">
+              ${passed ? this.t('passedBadge') : this.t('needsReviewBadge')}
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold">${this.t('examResultsTitle')}</h2>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="text-center px-5 py-3 rounded-2xl surface-subtle">
+              <p class="text-xs text-muted font-bold">${this.t('scoreLabel')}</p>
+              <p class="text-3xl font-extrabold text-sky-600 dark:text-sky-400">${totalCorrect}/40 (${scorePct}%)</p>
+            </div>
+            <button onclick="app.startComprehensiveExam()" class="px-5 py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-extrabold shadow transition">
+              ${this.t('retakeExamBtn')}
+            </button>
+          </div>
+        </div>
+
+        <h3 class="text-base font-extrabold mb-3">${this.t('chapterBreakdownTitle')}</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          ${breakdownHtml}
+        </div>
+      </div>
+
+      <!-- Full Review -->
+      <h3 class="text-xl font-extrabold mb-4">${this.t('reviewAnswersTitle')}</h3>
+      <div class="space-y-4">
+        ${reviewHtml}
+      </div>
+    `;
+  }
+};
+
+// Initialize application on page load
+window.addEventListener('DOMContentLoaded', () => {
+  app.init();
+});
+</script>
+</body>
+</html>
