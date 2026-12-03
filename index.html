@@ -46,17 +46,59 @@
       --accent-soft: rgba(56, 189, 248, 0.15);
     }
 
+    
+    /* حماية كاملة ضد تحديد النص والنسخ */
+    * {
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      -moz-user-select: none !important;
+      -ms-user-select: none !important;
+      -webkit-touch-callout: none !important;
+    }
+    input, textarea {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+    }
+
     body {
       background-color: var(--bg-primary);
       color: var(--text-primary);
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    html[dir="rtl"] body {
+    html[dir="rtl"] 
+    /* حماية كاملة ضد تحديد النص والنسخ */
+    * {
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      -moz-user-select: none !important;
+      -ms-user-select: none !important;
+      -webkit-touch-callout: none !important;
+    }
+    input, textarea {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+    }
+
+    body {
       font-family: 'Cairo', 'Inter', sans-serif;
     }
 
-    html[dir="ltr"] body {
+    html[dir="ltr"] 
+    /* حماية كاملة ضد تحديد النص والنسخ */
+    * {
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      -moz-user-select: none !important;
+      -ms-user-select: none !important;
+      -webkit-touch-callout: none !important;
+    }
+    input, textarea {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+    }
+
+    body {
       font-family: 'Inter', 'Cairo', sans-serif;
     }
 
@@ -93,6 +135,48 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-sky-500 selection:text-white">
+
+  <!-- Activation Lock Screen Overlay -->
+  <div id="auth-lock-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/95 backdrop-blur-md p-4">
+    <div class="surface-card rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-700/60 text-center relative">
+      <div class="flex justify-end mb-2">
+        <button onclick="authSystem.toggleLang()" id="lock-lang-btn" class="px-3 py-1.5 rounded-xl surface-subtle text-xs font-bold hover:border-sky-500 transition">
+          English
+        </button>
+      </div>
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-lg">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+      </div>
+      <h2 id="lock-title" class="text-xl sm:text-2xl font-extrabold mb-2">تفعيل منصة فيزياء الأشعة برو</h2>
+      <p id="lock-desc" class="text-xs sm:text-sm text-muted mb-6 leading-relaxed">
+        أدخل كود الاشتراك الخاص بك لفتح بنك الـ 1,050 سؤال والاختبارات الشاملة. (يسمح بتفعيل الكود على جهازين كحد أقصى: هاتف + لابتوب).
+      </p>
+      <div class="space-y-3 text-start">
+        <input
+          type="text"
+          id="activation-code-input"
+          placeholder="مثال: RAD-101"
+          dir="ltr"
+          class="w-full px-4 py-3.5 rounded-xl surface-subtle text-center font-mono text-base sm:text-lg font-extrabold uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-sky-500"
+          onkeydown="if(event.key==='Enter') authSystem.verifyCode()"
+        />
+        <p id="lock-error-msg" class="hidden text-xs font-bold text-rose-500 text-center py-1"></p>
+        <button
+          id="activate-btn"
+          onclick="authSystem.verifyCode()"
+          class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-extrabold text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2"
+        >
+          <span id="lock-btn-text">تفعيل والدخول للمنصة</span>
+        </button>
+      </div>
+      <p id="lock-footer-note" class="text-[11px] text-muted mt-5">
+        يتم حفظ التفعيل تلقائياً على هذا المتصفح.
+      </p>
+    </div>
+  </div>
+
 
   <!-- Top Navigation Header -->
   <header class="sticky top-0 z-40 surface-card shadow-sm backdrop-blur-md bg-opacity-95">
@@ -2735,9 +2819,297 @@ const app = {
   }
 };
 
+
+/**
+ * ============================================================================
+ * 5. ANTI-COPY PROTECTION & FIREBASE 2-DEVICE ACTIVATION SYSTEM
+ * ============================================================================
+ */
+document.addEventListener('contextmenu', e => {
+  if (!['INPUT', 'TEXTAREA'].includes(e.target.tagName)) e.preventDefault();
+});
+document.addEventListener('copy', e => {
+  if (!['INPUT', 'TEXTAREA'].includes(e.target.tagName)) e.preventDefault();
+});
+document.addEventListener('cut', e => {
+  if (!['INPUT', 'TEXTAREA'].includes(e.target.tagName)) e.preventDefault();
+});
+document.addEventListener('keydown', e => {
+  if (
+    e.key === 'F12' ||
+    (e.ctrlKey && e.shiftKey && ['I', 'J', 'C', 'i', 'j', 'c'].includes(e.key)) ||
+    (e.ctrlKey && ['u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) ||
+    (e.ctrlKey && ['c', 'C', 'a', 'A'].includes(e.key) && !['INPUT', 'TEXTAREA'].includes(e.target.tagName))
+  ) {
+    e.preventDefault();
+  }
+});
+
+const authSystem = {
+  dbUrl: "https://radphysics-pro-default-rtdb.europe-west1.firebasedatabase.app",
+  lockLang: localStorage.getItem('rad_lang') || 'ar',
+  watchInterval: null,
+
+  // بصمة حتمية ثابتة للمتصفح والجهاز (لا تعتمد على Random وتقاوم الحذف والوضع الخفي)
+  getDeviceId() {
+    const rawFingerprint = [
+      navigator.userAgent || '',
+      navigator.platform || '',
+      navigator.language || '',
+      screen.width + 'x' + screen.height + 'x' + screen.colorDepth,
+      navigator.hardwareConcurrency || '0',
+      navigator.deviceMemory || '0',
+      Intl.DateTimeFormat().resolvedOptions().timeZone || ''
+    ].join('||');
+
+    // FNV-1a 64-bit style dual hash for collision resistance
+    let h1 = 0x811c9dc5;
+    let h2 = 0x01000193;
+    for (let i = 0; i < rawFingerprint.length; i++) {
+      const ch = rawFingerprint.charCodeAt(i);
+      h1 ^= ch;
+      h1 = Math.imul(h1, 0x01000193);
+      h2 ^= (ch + i);
+      h2 = Math.imul(h2, 0x85ebca6b);
+    }
+    const part1 = (h1 >>> 0).toString(36).toUpperCase();
+    const part2 = (h2 >>> 0).toString(36).toUpperCase();
+    const devId = 'DEV-' + part1 + part2;
+    try { localStorage.setItem('rad_device_fingerprint', devId); } catch (e) {}
+    return devId;
+  },
+
+  // جلب البيانات من Firebase مع كسر الكاش إجبارياً في كل طلب
+  async fetchFresh(url, options = {}) {
+    const sep = url.includes('?') ? '&' : '?';
+    const bustUrl = `${url}${sep}_t=${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const res = await fetch(bustUrl, {
+      cache: 'no-store',
+      headers: {
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
+        ...(options.headers || {})
+      },
+      ...options
+    });
+    return res;
+  },
+
+  updateLockUI() {
+    const isAr = this.lockLang === 'ar';
+    const overlay = document.getElementById('auth-lock-screen');
+    if (!overlay) return;
+    overlay.setAttribute('dir', isAr ? 'rtl' : 'ltr');
+    document.getElementById('lock-lang-btn').textContent = isAr ? 'English' : 'العربية';
+    document.getElementById('lock-title').textContent = isAr
+      ? 'تفعيل منصة فيزياء الأشعة برو'
+      : 'Activate RadPhysics Pro';
+    document.getElementById('lock-desc').textContent = isAr
+      ? 'أدخل كود الاشتراك الخاص بك لفتح بنك الـ 1,050 سؤال والاختبارات الشاملة. (يسمح بتفعيل الكود على جهازين كحد أقصى: هاتف + لابتوب).'
+      : 'Enter your subscription code to unlock all 1,050 questions & full exams. (Valid on up to 2 devices: Phone + Laptop).';
+    document.getElementById('activation-code-input').placeholder = isAr ? 'مثال: RAD-101' : 'e.g., RAD-101';
+    document.getElementById('lock-btn-text').textContent = isAr ? 'تفعيل والدخول للمنصة' : 'Activate & Enter Platform';
+    document.getElementById('lock-footer-note').textContent = isAr
+      ? 'يتم ربط الكود ببصمة هذا الجهاز تلقائياً.'
+      : 'Code is bound automatically to this device fingerprint.';
+  },
+
+  toggleLang() {
+    this.lockLang = this.lockLang === 'ar' ? 'en' : 'ar';
+    app.state.lang = this.lockLang;
+    app.applyLanguage();
+    this.updateLockUI();
+  },
+
+  showError(msgAr, msgEn) {
+    const errEl = document.getElementById('lock-error-msg');
+    if (!errEl) return;
+    errEl.textContent = this.lockLang === 'ar' ? msgAr : msgEn;
+    errEl.classList.remove('hidden');
+  },
+
+  hideError() {
+    const errEl = document.getElementById('lock-error-msg');
+    if (errEl) errEl.classList.add('hidden');
+  },
+
+  lockApp(reasonAr, reasonEn) {
+    try { localStorage.removeItem('rad_active_code'); } catch (e) {}
+    if (!document.getElementById('auth-lock-screen')) {
+      location.reload();
+      return;
+    }
+    if (reasonAr) this.showError(reasonAr, reasonEn);
+  },
+
+  unlockApp(activeCode, devId) {
+    const overlay = document.getElementById('auth-lock-screen');
+    if (overlay) overlay.remove();
+
+    // مراقبة مستمرة في الخلفية: إذا قمت بحذف الكود أو تصفيره من لوحة Firebase يُغلق الحساب فوراً
+    clearInterval(this.watchInterval);
+    this.watchInterval = setInterval(async () => {
+      try {
+        const res = await this.fetchFresh(`${this.dbUrl}/${encodeURIComponent(activeCode)}.json`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || typeof data !== 'object' || (data.dev1 !== devId && data.dev2 !== devId)) {
+          this.lockApp();
+        }
+      } catch (e) {}
+    }, 30000);
+  },
+
+  async checkExistingSession() {
+    this.updateLockUI();
+    let savedCode = null;
+    try { savedCode = localStorage.getItem('rad_active_code'); } catch (e) {}
+    const devId = this.getDeviceId();
+    if (!savedCode) return;
+
+    try {
+      const res = await this.fetchFresh(`${this.dbUrl}/${encodeURIComponent(savedCode)}.json`);
+      if (!res.ok) throw new Error('Network error');
+      const data = await res.json();
+      if (data && typeof data === 'object' && (data.dev1 === devId || data.dev2 === devId)) {
+        this.unlockApp(savedCode, devId);
+      } else {
+        this.lockApp(
+          'انتهت صلاحية الجلسة أو تم إلغاء ربط هذا الجهاز من السيرفر.',
+          'Session expired or this device was unlinked on the server.'
+        );
+      }
+    } catch (e) {
+      // في حال عدم وجود إنترنت عند الفتح، نطلب اتصالاً للتحقق الصارم أول مرة
+      this.showError(
+        'يرجى الاتصال بالإنترنت للتحقق من ترخيص الجهاز.',
+        'Please connect to the internet to verify device license.'
+      );
+    }
+  },
+
+  async verifyCode() {
+    this.hideError();
+    const input = document.getElementById('activation-code-input');
+    const btn = document.getElementById('activate-btn');
+    const btnText = document.getElementById('lock-btn-text');
+    const rawCode = (input.value || '').trim().toUpperCase();
+
+    if (!rawCode) {
+      this.showError('يرجى إدخال كود التفعيل أولاً.', 'Please enter your activation code first.');
+      return;
+    }
+
+    const isAr = this.lockLang === 'ar';
+    btn.disabled = true;
+    btnText.textContent = isAr ? 'جاري التحقق الصارم...' : 'Verifying license...';
+
+    try {
+      const codeUrl = `${this.dbUrl}/${encodeURIComponent(rawCode)}.json`;
+      const res = await this.fetchFresh(codeUrl);
+      if (!res.ok) throw new Error('Network error');
+      const record = await res.json();
+
+      if (record === null) {
+        this.showError('كود التفعيل غير صحيح أو غير موجود!', 'Invalid or non-existent activation code!');
+        return;
+      }
+
+      const devId = this.getDeviceId();
+
+      // الحالة 1: الكود جديد ("free") -> ربط الجهاز الأول dev1 وتأكيد الكتابة
+      if (record === 'free') {
+        const payload = {
+          dev1: devId,
+          activatedAt: new Date().toISOString()
+        };
+        const putRes = await this.fetchFresh(codeUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!putRes.ok) throw new Error('Write failed');
+
+        // إعادة قراءة السيرفر للتأكد 100% أن البصمة حُفظت ولم يسبقه جهاز آخر في نفس اللحظة
+        const confirmRes = await this.fetchFresh(codeUrl);
+        const confirmed = await confirmRes.json();
+        if (!confirmed || confirmed.dev1 !== devId) {
+          this.showError('حدث تعارض أثناء التفعيل، حاول مرة أخرى.', 'Activation conflict, please try again.');
+          return;
+        }
+
+        try { localStorage.setItem('rad_active_code', rawCode); } catch (e) {}
+        this.unlockApp(rawCode, devId);
+        app.showToast(isAr ? 'تم تفعيل المنصة بنجاح (الجهاز 1 من 2)!' : 'Activated successfully (Device 1 of 2)!');
+        return;
+      }
+
+      // الحالة 2: الكود مفعّل مسبقاً -> فحص صارم لـ dev1 و dev2
+      if (typeof record === 'object') {
+        // إذا كان هذا الجهاز مسجلاً مسبقاً في dev1 أو dev2 -> اسمح له بالدخول
+        if (record.dev1 === devId || record.dev2 === devId) {
+          try { localStorage.setItem('rad_active_code', rawCode); } catch (e) {}
+          this.unlockApp(rawCode, devId);
+          app.showToast(isAr ? 'مرحباً بعودتك! تم التحقق من الجهاز بنجاح.' : 'Welcome back! Device verified.');
+          return;
+        }
+
+        // إذا كان dev1 محجوزاً لجهاز آخر و dev2 فارغاً -> احجز dev2 لهذا الجهاز
+        if (record.dev1 && !record.dev2) {
+          const updatedPayload = {
+            ...record,
+            dev2: devId,
+            secondDeviceAt: new Date().toISOString()
+          };
+          const putRes = await this.fetchFresh(codeUrl, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(updatedPayload)
+          });
+          if (!putRes.ok) throw new Error('Write failed');
+
+          // تأكيد القراءة بعد الكتابة
+          const confirmRes = await this.fetchFresh(codeUrl);
+          const confirmed = await confirmRes.json();
+          if (!confirmed || confirmed.dev2 !== devId) {
+            this.showError(
+              'تم الوصول للحد الأقصى للأجهزة المسموحة لهذا الكود (جهازين فقط).',
+              'Maximum device limit reached for this code (2 devices max).'
+            );
+            return;
+          }
+
+          try { localStorage.setItem('rad_active_code', rawCode); } catch (e) {}
+          this.unlockApp(rawCode, devId);
+          app.showToast(isAr ? 'تم تفعيل الجهاز الثاني بنجاح (2 من 2)!' : 'Second device activated (2 of 2)!');
+          return;
+        }
+
+        // الحالة 3: كلا المقعدين dev1 و dev2 محجوزان لأجهزة أخرى -> رفض قاطع
+        this.showError(
+          'تم الوصول للحد الأقصى للأجهزة المسموحة لهذا الكود (جهازين فقط).',
+          'Maximum device limit reached for this code (2 devices max).'
+        );
+        return;
+      }
+
+      this.showError('حالة الكود غير صالحة، تواصل مع الإدارة.', 'Invalid code state, please contact support.');
+    } catch (err) {
+      this.showError(
+        'تعذر الاتصال بالسيرفر، تأكد من اتصال الإنترنت وحاول مرة أخرى.',
+        'Connection error. Please check your internet and try again.'
+      );
+    } finally {
+      btn.disabled = false;
+      btnText.textContent = isAr ? 'تفعيل والدخول للمنصة' : 'Activate & Enter Platform';
+    }
+  }
+};
+
 // Initialize application on page load
 window.addEventListener('DOMContentLoaded', () => {
   app.init();
+  authSystem.checkExistingSession();
 });
 </script>
 </body>
