@@ -2879,20 +2879,33 @@ const authSystem = {
     return devId;
   },
 
-  // جلب البيانات من Firebase مع كسر الكاش إجبارياً في كل طلب
-  async fetchFresh(url, options = {}) {
+  // جلب البيانات من Firebase مع كسر الكاش بدون CORS Preflight + إعادة المحاولة تلقائياً (3 مرات) للشبكات البطيئة
+  async fetchFresh(url, options = {}, retries = 3) {
     const sep = url.includes('?') ? '&' : '?';
-    const bustUrl = `${url}${sep}_t=${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-    const res = await fetch(bustUrl, {
-      cache: 'no-store',
-      headers: {
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
-        'Pragma': 'no-cache',
-        ...(options.headers || {})
-      },
-      ...options
-    });
-    return res;
+    let lastErr = null;
+
+    for (let attempt = 1; attempt <= retries; attempt++) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12000); // 12 ثانية مهلة لكل محاولة
+      try {
+        const bustUrl = `${url}${sep}_t=${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        const fetchOpts = {
+          cache: 'no-store',
+          signal: controller.signal,
+          ...options
+        };
+        const res = await fetch(bustUrl, fetchOpts);
+        clearTimeout(timeoutId);
+        return res;
+      } catch (err) {
+        clearTimeout(timeoutId);
+        lastErr = err;
+        if (attempt < retries) {
+          await new Promise(r => setTimeout(r, 1200 * attempt));
+        }
+      }
+    }
+    throw lastErr || new Error('Network unreachable');
   },
 
   updateLockUI() {
@@ -2950,7 +2963,7 @@ const authSystem = {
     clearInterval(this.watchInterval);
     this.watchInterval = setInterval(async () => {
       try {
-        const res = await this.fetchFresh(`${this.dbUrl}/${encodeURIComponent(activeCode)}.json`);
+        const res = await this.fetchFresh(`${this.dbUrl}/${encodeURIComponent(activeCode)}.json`, {}, 2);
         if (!res.ok) return;
         const data = await res.json();
         if (!data || typeof data !== 'object' || (data.dev1 !== devId && data.dev2 !== devId)) {
@@ -2968,8 +2981,8 @@ const authSystem = {
     if (!savedCode) return;
 
     try {
-      const res = await this.fetchFresh(`${this.dbUrl}/${encodeURIComponent(savedCode)}.json`);
-      if (!res.ok) throw new Error('Network error');
+      const res = await this.fetchFresh(`${this.dbUrl}/${encodeURIComponent(savedCode)}.json`, {}, 3);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       if (data && typeof data === 'object' && (data.dev1 === devId || data.dev2 === devId)) {
         this.unlockApp(savedCode, devId);
@@ -2980,10 +2993,9 @@ const authSystem = {
         );
       }
     } catch (e) {
-      // في حال عدم وجود إنترنت عند الفتح، نطلب اتصالاً للتحقق الصارم أول مرة
       this.showError(
-        'يرجى الاتصال بالإنترنت للتحقق من ترخيص الجهاز.',
-        'Please connect to the internet to verify device license.'
+        'تعذر التحقق من الترخيص بسبب ضعف أو انقطاع الإنترنت. افتح الرابط في متصفح Chrome/Safari وتأكد من الشبكة.',
+        'Could not verify license due to weak/offline connection. Open in Chrome/Safari and check internet.'
       );
     }
   },
@@ -3002,12 +3014,12 @@ const authSystem = {
 
     const isAr = this.lockLang === 'ar';
     btn.disabled = true;
-    btnText.textContent = isAr ? 'جاري التحقق الصارم...' : 'Verifying license...';
+    btnText.textContent = isAr ? 'جاري التحقق من الكود...' : 'Verifying code...';
 
     try {
       const codeUrl = `${this.dbUrl}/${encodeURIComponent(rawCode)}.json`;
-      const res = await this.fetchFresh(codeUrl);
-      if (!res.ok) throw new Error('Network error');
+      const res = await this.fetchFresh(codeUrl, {}, 3);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
       const record = await res.json();
 
       if (record === null) {
@@ -3025,13 +3037,13 @@ const authSystem = {
         };
         const putRes = await this.fetchFresh(codeUrl, {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
           body: JSON.stringify(payload)
-        });
-        if (!putRes.ok) throw new Error('Write failed');
+        }, 3);
+        if (!putRes.ok) throw new Error('Write HTTP ' + putRes.status);
 
         // إعادة قراءة السيرفر للتأكد 100% أن البصمة حُفظت ولم يسبقه جهاز آخر في نفس اللحظة
-        const confirmRes = await this.fetchFresh(codeUrl);
+        const confirmRes = await this.fetchFresh(codeUrl, {}, 3);
         const confirmed = await confirmRes.json();
         if (!confirmed || confirmed.dev1 !== devId) {
           this.showError('حدث تعارض أثناء التفعيل، حاول مرة أخرى.', 'Activation conflict, please try again.');
@@ -3046,7 +3058,6 @@ const authSystem = {
 
       // الحالة 2: الكود مفعّل مسبقاً -> فحص صارم لـ dev1 و dev2
       if (typeof record === 'object') {
-        // إذا كان هذا الجهاز مسجلاً مسبقاً في dev1 أو dev2 -> اسمح له بالدخول
         if (record.dev1 === devId || record.dev2 === devId) {
           try { localStorage.setItem('rad_active_code', rawCode); } catch (e) {}
           this.unlockApp(rawCode, devId);
@@ -3054,7 +3065,6 @@ const authSystem = {
           return;
         }
 
-        // إذا كان dev1 محجوزاً لجهاز آخر و dev2 فارغاً -> احجز dev2 لهذا الجهاز
         if (record.dev1 && !record.dev2) {
           const updatedPayload = {
             ...record,
@@ -3063,13 +3073,12 @@ const authSystem = {
           };
           const putRes = await this.fetchFresh(codeUrl, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
             body: JSON.stringify(updatedPayload)
-          });
-          if (!putRes.ok) throw new Error('Write failed');
+          }, 3);
+          if (!putRes.ok) throw new Error('Write HTTP ' + putRes.status);
 
-          // تأكيد القراءة بعد الكتابة
-          const confirmRes = await this.fetchFresh(codeUrl);
+          const confirmRes = await this.fetchFresh(codeUrl, {}, 3);
           const confirmed = await confirmRes.json();
           if (!confirmed || confirmed.dev2 !== devId) {
             this.showError(
@@ -3085,7 +3094,6 @@ const authSystem = {
           return;
         }
 
-        // الحالة 3: كلا المقعدين dev1 و dev2 محجوزان لأجهزة أخرى -> رفض قاطع
         this.showError(
           'تم الوصول للحد الأقصى للأجهزة المسموحة لهذا الكود (جهازين فقط).',
           'Maximum device limit reached for this code (2 devices max).'
@@ -3096,8 +3104,8 @@ const authSystem = {
       this.showError('حالة الكود غير صالحة، تواصل مع الإدارة.', 'Invalid code state, please contact support.');
     } catch (err) {
       this.showError(
-        'تعذر الاتصال بالسيرفر، تأكد من اتصال الإنترنت وحاول مرة أخرى.',
-        'Connection error. Please check your internet and try again.'
+        'تعذر الاتصال بالسيرفر بسبب ضعف الشبكة أو قيود المتصفح الداخلي. افتح الرابط في Chrome أو Safari وتأكد من الإنترنت.',
+        'Connection failed due to weak network or in-app browser limits. Please open in Chrome/Safari and check internet.'
       );
     } finally {
       btn.disabled = false;
